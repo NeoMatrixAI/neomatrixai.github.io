@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="A co-pilot at Tenerife said &quot;we are now at take-off&quot; and the controller heard a position, not an action. One word in our order requests has the same problem between two exchanges." />
+  <title>A Close Order Says Buy on Bitget, Sell on Binance · NeoMatrix</title>
+
+  <style>
+    @font-face{font-family:"Spectral";font-style:normal;font-weight:400;font-display:swap;src:url("../../fonts/spectral-400.woff2") format("woff2")}
+    @font-face{font-family:"Spectral";font-style:italic;font-weight:400;font-display:swap;src:url("../../fonts/spectral-400-italic.woff2") format("woff2")}
+    @font-face{font-family:"Spectral";font-style:normal;font-weight:700;font-display:swap;src:url("../../fonts/spectral-700.woff2") format("woff2")}
+    @font-face{font-family:"Spectral";font-style:italic;font-weight:700;font-display:swap;src:url("../../fonts/spectral-700-italic.woff2") format("woff2")}
+    :root{
+      --bg:#fff;
+      --fg:#000;
+      --muted:#5f5f5f;
+      --line:#dedede;
+      --line-strong:#bdbdbd;
+      --max:1280px;
+      --pad:clamp(24px,5vw,72px);
+      --article-max:760px;
+    }
+
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth;background:var(--bg)}
+    body{
+      margin:0;
+      background:var(--bg);
+      color:var(--fg);
+      font-family:Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing:antialiased;
+      text-rendering:optimizeLegibility;
+      overflow-x:hidden;
+    }
+
+    ::selection{background:#000;color:#fff}
+
+    a{color:inherit;text-decoration:none}
+
+    .shell{
+      width:min(100%, var(--max));
+      margin:0 auto;
+      padding-inline:var(--pad);
+    }
+
+    /* Nav: same fixed 76px bar as the main site, simplified to logo + back link */
+    .nav{
+      position:fixed;
+      z-index:40;
+      top:0;
+      left:0;
+      right:0;
+      height:76px;
+      display:flex;
+      align-items:center;
+      background:rgba(255,255,255,.78);
+      backdrop-filter:blur(16px);
+      border-bottom:1px solid rgba(0,0,0,.08);
+    }
+
+    .nav-inner{
+      width:min(100%, var(--max));
+      margin:0 auto;
+      padding-inline:var(--pad);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:32px;
+    }
+
+    .brand{ display:flex; align-items:center; gap:12px; }
+    .brand img{ height:48px; vertical-align:middle; }
+    .brand-text{ font-size:16px; font-weight:600; letter-spacing:-.01em; color:#111; white-space:nowrap; }
+    .brand-text .accent{ font-weight:500; color:var(--muted); }
+    @media (max-width:520px){ .brand-text{ display:none; } }
+
+    .back-link{
+      font-size:12px;
+      color:#4f4f4f;
+      letter-spacing:.04em;
+      transition:color .25s ease;
+    }
+    .back-link:hover{ color:#000; }
+    .nav-links{ display:flex; gap:20px; }
+
+    /* Article header + body */
+    main{ padding-top:76px; }
+
+    .article-head{
+      width:min(100%, var(--article-max) + var(--pad) * 2);
+      margin:0 auto;
+      padding:clamp(64px,10vw,120px) var(--pad) 32px;
+    }
+
+    .article-kicker{
+      font-size:11px;
+      letter-spacing:.16em;
+      text-transform:uppercase;
+      color:#6b6b6b;
+    }
+
+    .article-title{
+      margin-top:14px;
+      font-size:clamp(34px,5.2vw,58px);
+      line-height:1.05;
+      letter-spacing:-.03em;
+      font-weight:620;
+    }
+
+    .article-meta{
+      margin-top:18px;
+      font-size:13px;
+      color:var(--muted);
+    }
+    .article-meta a{ text-decoration:underline; text-underline-offset:2px; }
+    .article-meta a:hover{ color:#000; }
+
+    .article-body{
+      width:min(100%, var(--article-max) + var(--pad) * 2);
+      margin:0 auto;
+      padding:48px var(--pad) 140px;
+      border-top:1px solid var(--line);
+      margin-top:40px;
+      font-family:Spectral, Georgia, "Times New Roman", serif;
+      font-size:20px;
+      line-height:1.65;
+      color:#222;
+    }
+
+    .article-body > *:first-child{ margin-top:0; }
+
+    .article-body h2{
+      font-family:-apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", Inter, ui-sans-serif, "Segoe UI", Helvetica, Arial, sans-serif;
+      margin-top:56px;
+      font-size:clamp(24px,3.4vw,32px);
+      line-height:1.25;
+      letter-spacing:-.02em;
+      font-weight:620;
+      color:var(--fg);
+    }
+
+    .article-body h3{
+      font-family:-apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", Inter, ui-sans-serif, "Segoe UI", Helvetica, Arial, sans-serif;
+      margin-top:40px;
+      font-size:20px;
+      line-height:1.3;
+      font-weight:620;
+      color:var(--fg);
+    }
+
+    .article-body p{ margin-top:22px; }
+
+    .article-body ul,
+    .article-body ol{
+      margin-top:22px;
+      padding-left:1.3em;
+    }
+    .article-body li + li{ margin-top:10px; }
+
+    .article-body a{
+      text-decoration:underline;
+      text-underline-offset:2px;
+    }
+    .article-body a:hover{ color:var(--muted); }
+
+    .article-body strong{ font-weight:700; }
+
+    .article-body blockquote{
+      margin:32px 0;
+      padding-left:20px;
+      border-left:2px solid var(--fg);
+      color:#444;
+      font-style:italic;
+    }
+
+    .article-body code{
+      font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size:.88em;
+      background:#f4f4f4;
+      padding:.15em .4em;
+      border-radius:4px;
+    }
+
+    .article-body pre{
+      margin-top:22px;
+      padding:20px;
+      background:#0a0a0a;
+      color:#f4f4f4;
+      border-radius:10px;
+      overflow-x:auto;
+      font-size:13.5px;
+      line-height:1.6;
+    }
+    .article-body pre code{ background:none; padding:0; color:inherit; }
+
+    .article-body img{
+      display:block;
+      width:100%;
+      height:auto;
+      margin:32px 0;
+      border-radius:10px;
+      border:1px solid var(--line);
+    }
+
+    .article-body hr{
+      margin:48px 0;
+      border:none;
+      border-top:1px solid var(--line);
+    }
+
+    /* Fixed per-team sign-off, appended by the script below after the
+       real article content — see the CREDITS map near the bottom. */
+    .article-body .credits{ text-align:center; }
+
+    .article-foot{
+      width:min(100%, var(--article-max) + var(--pad) * 2);
+      margin:0 auto;
+      padding:0 var(--pad) 80px;
+      display:flex;
+      gap:20px;
+    }
+
+    /* Side nav to the team's other posts: hidden until there's room beside the reading column */
+    .article-side{ display:none; }
+
+    @media (min-width:1280px){
+      main{
+        display:grid;
+        grid-template-columns: 1fr calc(var(--article-max) + var(--pad) * 2) 220px 1fr;
+        column-gap:48px;
+        align-items:start;
+      }
+      main > .article-head,
+      main > .article-body,
+      main > .article-foot{ grid-column:2; width:100%; margin:0; }
+      main > .article-side{
+        display:block;
+        grid-column:3;
+        grid-row:1 / -1;
+        position:sticky;
+        top:110px;
+      }
+    }
+
+    .article-side-title{
+      font-size:11px;
+      letter-spacing:.14em;
+      text-transform:uppercase;
+      color:#6b6b6b;
+      margin-bottom:16px;
+    }
+    .article-side-list{ display:flex; flex-direction:column; gap:14px; }
+    .article-side-list a{ display:block; font-size:14px; line-height:1.4; color:#333; }
+    .article-side-list a:hover{ color:#000; text-decoration:underline; }
+    .article-side-empty{ font-size:13px; color:var(--muted); }
+    .article-side-current{ display:block; font-weight:650; color:#000; }
+
+    /* Footer: identical to the main site */
+    footer{ padding:44px 0 56px; }
+    .footer-inner{
+      width:min(100%, var(--max));
+      margin:0 auto;
+      padding-inline:var(--pad);
+      display:flex;
+      align-items:flex-end;
+      justify-content:space-between;
+      gap:30px;
+    }
+    .footer-brand{ font-size:26px; letter-spacing:-.03em; font-weight:600; }
+    .footer-note{ max-width:520px; color:#777; font-size:12px; line-height:1.6; text-align:right; }
+
+    .footer-bottom{
+      width:min(100%, var(--max));
+      margin:36px auto 0;
+      padding:22px var(--pad) 0;
+      border-top:1px solid var(--line);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:20px;
+      font-size:12px;
+      color:#777;
+    }
+    .footer-contact{ font-size:15px; font-weight:600; color:#000; }
+
+    @media (max-width:720px){
+      .footer-inner{ align-items:flex-start; flex-direction:column; }
+      .footer-note{ text-align:left; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="nav" aria-label="Primary">
+    <div class="nav-inner">
+      <a class="brand" href="../../index.html#top">
+        <img src="../../250711_logo_neomatrix_NM_BK_transparent@2x.png" alt="NeoMatrix">
+        <span class="brand-text">NeoMatrix<span class="accent"> AI</span></span>
+      </a>
+      <div class="nav-links">
+        <a class="back-link" href="index.html">← Axiom Posts</a>
+        <a class="back-link" href="../../index.html#blog">← Back to Blog</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <div class="article-head">
+      <div class="article-kicker">Axiom</div>
+      <!-- Replace with the post's real title, verbatim -->
+      <h1 class="article-title">A Close Order Says Buy on Bitget, Sell on Binance</h1>
+      <!-- Optional: publish date, reading time, etc. Keep it short, one line. -->
+      <div class="article-meta">ARTICLE_META_HERE</div>
+    </div>
+
+    <!--
+      ARTICLE CONTENT START
+      Replace everything below (through ARTICLE CONTENT END) with the
+      converted article body. Use plain h2/h3/p/ul/ol/li/blockquote/code/
+      pre/img/a/strong/em tags — do not add new classes or inline styles,
+      the .article-body rules above already style all of these. The
+      content below this point is SAMPLE content only, showing what each
+      tag looks like — delete it and put the real article here.
+    -->
+    <div class="article-body">
+      <p><em>A co-pilot at Tenerife said "we are now at take-off" and the controller heard a position, not an action. One word in our order requests has the same problem between two exchanges.</em></p>
+
+      <p>A KLM co-pilot at Tenerife in 1977 ended a radio call with the words "we are now at take-off". The Spanish accident report says the controller <a href="https://www.faa.gov/sites/faa.gov/files/2022-11/Spanish_Findings_0.pdf">did not understand that they were taking off</a>, and it lists inadequate language among the factors that contributed to the accident.</p>
+
+      <p>Our version is one word, <code>side</code>, in two exchanges' order APIs. On Bitget, in hedge mode, it names the position you are closing. On Binance it names the order you are sending.</p>
+
+      <img src="010-a-close-order-says-buy-on-bitget-sell-on-binance/one-message-two-listeners.png" alt="One message from our engine, &quot;buy&quot; with &quot;close&quot;, heard by Bitget as close the long and by Binance as buy more, which grew a 0.002 BTC long to 0.004 BTC">
+
+      <h2>What the Engine Says</h2>
+
+      <p>Our trading engine writes its orders in Bitget's dialect. To close a long position, a holding that profits when the price rises, it sends <code>side</code> as buy and <code>tradeSide</code> as close, and <a href="https://www.bitget.com/api-doc/contract/trade/Place-Order">Bitget's documentation</a> gives exactly that pair for closing a long. That is hedge mode, an account setting that keeps a long and a short position on the same symbol apart, and there <code>side</code> is the direction of the position.</p>
+
+      <img src="010-a-close-order-says-buy-on-bitget-sell-on-binance/hedge-vs-oneway.png" alt="How an account holds BTC: in hedge mode a long and a short are kept apart on the same symbol, in one-way mode there is one net position">
+
+      <p>Here are the four things the engine can ask for, and what Binance needs to hear for each:</p>
+
+      <pre><code>intent          engine says                     Binance wants
+open a long     side buy,  tradeSide open       BUY,  LONG
+close a long    side buy,  tradeSide close      SELL, LONG
+open a short    side sell, tradeSide open       SELL, SHORT
+close a short   side sell, tradeSide close      BUY,  SHORT</code></pre>
+
+      <p>The two close lines are the ones where the direction flips.</p>
+
+      <h2>What Binance Hears</h2>
+
+      <p>Binance wants the direction of the order itself. <a href="https://developers.binance.com/docs/derivatives/usds-margined-futures/trade/rest-api/New-Order">Its order endpoint</a> takes BUY or SELL, says the position side "must be sent in Hedge Mode", and says the reduce-only flag, which lets an order only shrink a position, "cannot be sent in Hedge Mode". Closing a long means selling it. Between the engine and Binance sits our Main Adapter, the layer that turns the engine's Bitget-style requests into each exchange's own calls, as described in <a href="https://neomatrixai.substack.com/p/you-think-placing-a-trade-is-one">the post on the six stages of an order</a>. Its job here is the four lines above, each with its own unit test.</p>
+
+      <p>The four tests check the request each intent turns into. None of them can say whether Binance accepts it, so for this post we ran the table against the exchange. We fed the four requests through the adapter's real translation code and sent the results to Binance's demo environment, a copy of its futures market with test money, on an account in hedge mode. All four were accepted, and the position went from none (flat) to a 0.002 BTC long, back to flat, to a 0.002 BTC short and back to flat. Bitget's own pair behaved as its documentation says: on a Bitget demo account in hedge mode, buy with close closed a 0.001 BTC long and left the account flat.</p>
+
+      <p>We also checked what happens if the message is not translated. On the demo account holding a 0.002 BTC long, we sent Bitget's version of a close, BUY on the long side, without flipping it. Binance accepted it without a complaint and the long grew to 0.004 BTC. A direction-reversed order is a perfectly valid order, so nothing in the request looks wrong.</p>
+
+      <h2>What the Adapter Mishears</h2>
+
+      <p>The first version of that translation had a single mapping, from the engine's hold-side field (<code>holdSide</code>, the direction of the position an order belongs to) to Binance's position side. The engine never sends a hold side. In real traffic the translation did nothing. It showed up in the first run against Binance's demo environment, where every order and every close came back as a 422, the status for a request that fails validation, from our own adapter, which reported its required fields, type and side, as missing, before anything reached the exchange.</p>
+
+      <p>The next version flipped the side when the request closes a position and sent a reduce-only flag. It also assumed the account was in one-way mode, where a symbol has a single net position and no separate long and short. The first end-to-end run after that version shipped rejected the orders with error -4061, which the <a href="https://developers.binance.com/docs/derivatives/usds-margined-futures/error-code">published table</a> describes as the order's position side not matching the user's setting. The demo account was in hedge mode. We could still reproduce it for this post: an order with position side BOTH sent to that account came back as -4061 again, and a reduce-only order came back as -1106, a parameter sent when it is not required. Behind that sat a bigger gap. The engine's account setup step sends the account mode, hedge or one-way, and the adapter had no translation for it, so we could not even set the mode on the exchange. We added it that day.</p>
+
+      <p>The next day the assumption broke in the other direction. The engine's default is hedge mode, and it always sends <code>tradeSide</code> with an order. The code written the day before assumed one-way. In the third trading session against the demo environment, none of the four orders was accepted.</p>
+
+      <p><strong>The adapter went from 0 of 4 orders accepted in the third session to 4 of 4 with no errors in the sixth.</strong> The fix for the third was reading one field as a hedge-mode signal. Bitget defines <code>tradeSide</code> as required only in hedge mode, so its presence tells the adapter which mode the request was written for:</p>
+
+      <pre><code>if the request carries tradeSide:
+    hedge handling:   position side LONG or SHORT, no reduce-only flag
+else:
+    one-way handling: position side BOTH, reduce-only only if the caller sets it</code></pre>
+
+      <p>The trick has a price: our contract between engine and adapter has no field for the account mode, so we read it from <code>tradeSide</code>, and that works while the engine runs hedge mode. One-way accounts are outside the setups we support, and a consumer that sends <code>tradeSide</code> to one would break it. The engine sets hedge mode itself on a session's first run and the adapter takes it as given. Binance can report an account's mode, and our demo account answered that hedge mode was on, so a lookup was available. We did not build one and treat hedge mode as a premise of the account.</p>
+
+      <h2>A Close With No Direction</h2>
+
+      <p>The engine's flash-close requests, the ones that close a position outright instead of sending an order for it, carry no direction at all. All five places in the engine that flash-close positions send the hold side empty, and at least one also sends no symbol. The adapter's model had both fields as required, so every close failed validation before it reached the exchange.</p>
+
+      <p>The fix made both optional and took the direction from the exchange. With no symbol, the adapter walks every open position. For each open position, the adapter reads the sign of its size: a positive size is a long, so it sells to close, and a negative size is a short, so it buys. If the caller does pass a side, it works only as a filter. Positions whose derived direction doesn't match are skipped. We ran that on the demo account in hedge mode. With no symbol and no side, one call closed the 0.004 BTC long. With a long and a short open, passing BUY closed only the short, and passing BUY for the long position answered "no position to close" and left it open.</p>
+
+      <p>A review of that change flagged why. If the caller's side were taken as the order's direction, then in hedge mode a mismatch would not close a position, it would open the opposite one. A close command would become an entry. The code carries the reason in a comment: the caller's side is a position filter, never an order-direction override. In hedge mode we also leave the reduce-only flag out, so Binance no longer refuses a close that would grow a position.</p>
+
+      <p>So the guard has two parts. Before an order goes out, the flip, the position side and the four tests. After it, a <a href="https://neomatrixai.substack.com/p/one-number-dozens-of-strategies">reconciliation</a> runs once a minute and compares our books with the exchange, with two checks:</p>
+
+      <ul>
+        <li>Share check: for our books and for the exchange alike, each symbol's net position as a share of the total absolute size across symbols. A hedge-mode long and short on one symbol are netted first, so both sides are compared in the same unit. It alerts when the two shares differ by more than 2 percentage points, an absolute limit on purpose: a relative one would fire all the time on small symbols, where 0.001 against 0.002 is a 100 percent gap and means nothing.</li>
+        <li>Size check: the total absolute size of our books, multiplied by the execution multiplier the engine uses when it turns books into orders, against the total at the exchange. It alerts when they differ by more than 40 percent of the exchange's total. The limit is loose on purpose: normal drift comes from minimum-order shortfalls, lot rounding and fill delays, and this check exists to catch a multiple that has gone wrong, such as 2x, 4x or 8x. A tighter limit would alert every minute until nobody looked.</li>
+      </ul>
+
+      <img src="010-a-close-order-says-buy-on-bitget-sell-on-binance/two-part-guard.png" alt="A guard in two parts: flip the side, set the position side and four tests before the order goes out, then a once-a-minute comparison of our books with the exchange that only alerts">
+
+      <p>We also fed the checks the real thing. After the un-flipped close took the demo long from 0.002 to 0.004 BTC, we handed the exchange's own position to both checks. With our books still at 0.002, the size check breached (0.002 against 0.004) and the share check stayed silent, because a one-symbol book is 100 percent of itself on both sides. With our books flat, both breached. With the books matching the exchange before the doubling, neither did. Fed made-up positions in the code's own functions, in a book of several symbols the share check trips once the doubled position is more than about 2 percent of the book. Between them, in these runs, the two checks caught a doubled position of any size in a one-symbol book and anything above that line in a larger one, and for the smallest positions the flip and the tests carry the load. A demo account and made-up positions show what the checks can catch, not how often they fire on a live account.</p>
+
+      <p>The reconciliation is an alarm, not a brake, on purpose. A breach, our name for a check that goes over its limit, says the books and the exchange disagree. It does not say which one is wrong. The next rebalancing already sizes each order as the target minus what the exchange holds, so a position that has grown past its target meets a close order for the excess, as long as the excess is above the exchange's minimum order size. Stopping the engine would stop that correction, and closing on a guess would add a trade nobody asked for. By design, no failure closes positions on its own: they close because the strategy's target says so, or because the user set an end date, a loss stop or a terminate. Every breach is written to an event ledger each minute and sent to the admins as a message, at most once every six hours per fund and held back for three minutes after an execution while the fills reach the books.</p>
+
+      <h2>When the Answer Never Comes Back</h2>
+
+      <p>A resent order is as valid as a reversed one, and a lost answer is what makes us send it. Binance's <a href="https://developers.binance.com/docs/derivatives/usds-margined-futures/error-code">error table</a> ends -1007 with "Send status unknown; execution status unknown", and its <a href="https://developers.binance.com/docs/derivatives/usds-margined-futures/general-info">general notes</a> say a 503 "Unknown error" is no failure: the execution status "is UNKNOWN and could have been a success", to be checked through "orderId queries" first.</p>
+
+      <p>Our engine gives every order a client order id and, if no answer comes, sends the same request again, up to three times in all. On the hedge-mode demo account, 0.002 BTC at a time, we asked what that does. The first time we tried it, a second market entry with the same id was filled again and the long grew from 0.002 to 0.004 BTC. The fix is in the adapter: before it places an order it looks the id up and refuses the request if the order exists. Re-run for this post, the second entry with the same id was refused and the long stayed at 0.002. A close sent again was refused as well, by the adapter when the id was the same and by Binance, with <code>-2022</code>, when it was new, and the opposite leg did not move.</p>
+
+      <p>If an order fails, the engine asks the exchange for that client id once. If the lookup fails too, it leaves the order marked unknown and counts the planned quantity as placed. The next cycle reads what the exchange holds and builds its orders from the difference, and the per-minute comparison is the backstop in between.</p>
+
+      <p>We have not dropped a real answer on Binance. The runs above resend a request whose first attempt had already succeeded, which exercises the same checks but not the timeout. What we have not settled is the guess itself. When the answer and the lookup both fail, counting the planned quantity as placed is a bet, and we have not measured how long a wrong bet lives before the next cycle or the comparison corrects it.</p>
+
+      <h2>The Session Log</h2>
+
+      <p>Each full trading session was one run of the real engine on a demo account, long enough for two rebalancing cycles. A rebalancing cycle is the scheduled moment when the engine recomputes its target positions and sends the orders to reach them. Six sessions took us from nothing working to clean. All of it ran against the demo environment, so none of it cost us money.</p>
+
+      <pre><code>session 1   failed          session ran on the wrong exchange
+session 2   timed out       balance reply listed every asset
+session 3   0 of 4 orders   hedge account, one-way orders
+session 4   2 of 4 orders   close quantity rejected, and a false zero
+session 5   7 of 7 orders   one warning: mode already set
+session 6   4 of 4 orders   no errors, no warnings</code></pre>
+
+      <p>Each count comes from the session's last cycle: the number of orders the exchange accepted, meaning it answered the order request with a success, out of the orders that cycle attempted. The first two sessions never got as far as orders. The first created the session on the wrong exchange, because our test configuration still defaulted to Bitget. The second timed out because Binance's balance reply listed every asset where the engine expected a single row.</p>
+
+      <p>In the fourth session, the closes that were rejected carried a quantity the engine had computed as a raw division, such as 226.00622056689443. Binance refuses a quantity with more decimals than the symbol allows with error -1111, and in the rerun an order of 0.0020001234 BTC got the same answer. Bitget truncates instead: a Bitget demo order for the same 0.0010001234 BTC was accepted and filled as 0.001. The adapter now rounds quantities down to the exchange's step size, the smallest increment it accepts.</p>
+
+      <p>In the fifth session all seven orders went through. That last cycle sent seven orders where the others sent four. The one warning was Binance refusing to set a position mode the account already had, with error -4059, which Bitget answers with a success (code 00000 when we repeated it). We now treat that refusal as a success too.</p>
+
+      <p>The fourth session is the one we remember. Its cleanup, the step that ends a session by closing every position, reported zero positions left. Four were still open. The session's exchange had not been passed along to the cleanup, so it asked Bitget to close positions and then asked Bitget whether any remained. Closing was a no-op on the wrong exchange, and the check read the wrong account. We caught it by querying Binance directly, and closed the positions by hand.</p>
+
+      <img src="010-a-close-order-says-buy-on-bitget-sell-on-binance/false-zero.png" alt="The cleanup asked Bitget and read zero, while four positions were still open on Binance">
+
+      <p>The fix passed the exchange through every step of the shutdown. The sixth session was checked twice, once by our report and once by the exchange itself, and both said zero. That is the rule we kept. The hard part of an adapter is not the field names but what each field points at, and a short name such as <code>side</code> is the likeliest to point at different things in two systems. Because the types match, no static check notices, so the check that counts is asking the exchange what actually happened.</p>
+
+      <hr>
+
+      <h2>Sources</h2>
+
+      <ul>
+        <li>Dirección General de Aviación Civil, Spain (1978). "Secretary of Aviation Report on Tenerife Crash," English excerpt in ICAO Aircraft Accident Digest No. 153-AN/56 (conclusions: fundamental cause, and "inadequate language" as a contributing factor). <a href="https://www.faa.gov/sites/faa.gov/files/2022-11/Spanish_Findings_0.pdf">Link</a></li>
+        <li>Bitget. "Place Order," Futures API documentation (<code>side</code> and <code>tradeSide</code> in hedge mode, open and close long). <a href="https://www.bitget.com/api-doc/contract/trade/Place-Order">Link</a></li>
+        <li>Binance. "New Order," USD-M Futures API documentation (<code>positionSide</code> and <code>reduceOnly</code> in hedge mode). <a href="https://developers.binance.com/docs/derivatives/usds-margined-futures/trade/rest-api/New-Order">Link</a></li>
+        <li>Binance. "Error Codes," USD-M Futures API documentation (-4061 and -1007). <a href="https://developers.binance.com/docs/derivatives/usds-margined-futures/error-code">Link</a></li>
+        <li>Binance. "General Info," USD-M Futures API documentation (HTTP 503 "Unknown error": the execution status is unknown and may have been a success; verify through order queries before resending). <a href="https://developers.binance.com/docs/derivatives/usds-margined-futures/general-info">Link</a></li>
+        <li>Binance. "Change Position Mode," USD-M Futures API documentation (<code>POST /fapi/v1/positionSide/dual</code>, hedge or one-way; the page does not list -4059). <a href="https://developers.binance.com/docs/derivatives/usds-margined-futures/trade/rest-api/Change-Position-Mode">Link</a></li>
+        <li>Binance. "Exchange Information," USD-M Futures API documentation (symbol filters with <code>stepSize</code> and <code>minQty</code>; <code>quantityPrecision</code> is not the step size). <a href="https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api/Exchange-Information">Link</a></li>
+      </ul>
+    </div>
+    <!-- ARTICLE CONTENT END -->
+
+
+    <aside class="article-side">
+      <div class="article-side-title">More from Axiom</div>
+      <div class="article-side-list" id="article-side-list"></div>
+    </aside>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">NeoMatrix</div>
+      <div class="footer-note">
+        Modeling the Alpha Manifold.<br>
+        AI-native systematic investing built on nonlinear modeling, latent representations, and machine-scale alpha discovery.
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div>© 2026 NeoMatrix Inc.</div>
+      <div class="footer-contact">info@neomatrix.ai</div>
+    </div>
+  </footer>
+
+  <script src="../../posts_data.js"></script>
+  <script>
+    (function () {
+      const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const all = typeof LATEST_POSTS !== 'undefined' ? LATEST_POSTS : [];
+      const team = document.querySelector('.article-kicker').textContent.trim().toLowerCase();
+      const here = location.pathname.split('/').pop();
+      // Within a team, posts_data.js lists posts in publish order (001, 002,
+      // 003, ...). Keep that order so the list number is the post number.
+      const ranked = all.filter(p => p.team === team && p.localUrl)
+        .map((p, i) => Object.assign({}, p, { rank: i + 1 }));
+
+      const panel = document.getElementById('article-side-list');
+      if (panel) {
+        panel.innerHTML = ranked.length
+          ? ranked.map(p => {
+              const file = p.localUrl.split('/').pop();
+              const label = p.rank + '. ' + esc(p.title);
+              return file === here
+                ? '<span class="article-side-current">' + label + '</span>'
+                : '<a href="' + esc(file) + '">' + label + '</a>';
+            }).join('')
+          : '<span class="article-side-empty">No posts yet.</span>';
+      }
+
+      const self = ranked.find(p => p.localUrl.split('/').pop() === here);
+      const meta = document.querySelector('.article-meta');
+      if (self && meta) {
+        const months = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+        const dateParts = self.date.split('-').map(Number);
+        const dateStr = months[dateParts[1] - 1] + ' ' + dateParts[2] + ', ' + dateParts[0];
+        meta.innerHTML = self.url
+          ? dateStr + ' &nbsp;·&nbsp; <a href="' + esc(self.url) + '" target="_blank" rel="noopener">Read on Substack ↗</a>'
+          : dateStr;
+      }
+
+      // Fixed per-team sign-off. Same text on every post for that team,
+      // so it lives here once instead of being pasted into each page.
+      const CREDITS = {
+        axiom: '<p><strong>Team Axiom</strong> — Financial AI Infrastructure</p>' +
+          '<p>Led by <strong>Hyunho Lee</strong></p>' +
+          '<p>with <strong>Sehee Jang</strong>, <strong>Keehong Rhee</strong>, <strong>Junho Song</strong></p>' +
+          '<p><a href="https://neomatrix.ai" target="_blank" rel="noopener">www.NeoMatrix.ai</a></p>' +
+          '<p><a href="https://x.com/NeoMatrixAI" target="_blank" rel="noopener">X: @NeoMatrixAI</a></p>',
+        vertex: '<p><strong>Team Vertex</strong> — AI Alpha Research</p>' +
+          '<p>Led by <strong>Sehee Jang</strong></p>' +
+          '<p>with <strong>Hyunho Lee</strong>, <strong>Keehong Rhee</strong>, <strong>Junho Song</strong></p>' +
+          '<p><a href="https://neomatrix.ai" target="_blank" rel="noopener">www.NeoMatrix.ai</a></p>' +
+          '<p><a href="https://x.com/NeoMatrixAI" target="_blank" rel="noopener">X: @NeoMatrixAI</a></p>',
+      };
+      const body = document.querySelector('.article-body');
+      if (body && CREDITS[team]) {
+        body.insertAdjacentHTML('beforeend', '<hr><div class="credits">' + CREDITS[team] + '</div>');
+      }
+    })();
+  </script>
+
+
+</body>
+</html>
