@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="NeoQuant, part 1. Research capacity, turned from a hiring problem into a hardware decision." />
+  <title>Introducing NeoQuant, the Quant Desk That Never Sleeps · NeoMatrix</title>
+
+  <style>
+    @font-face{font-family:"Spectral";font-style:normal;font-weight:400;font-display:swap;src:url("../../fonts/spectral-400.woff2") format("woff2")}
+    @font-face{font-family:"Spectral";font-style:italic;font-weight:400;font-display:swap;src:url("../../fonts/spectral-400-italic.woff2") format("woff2")}
+    @font-face{font-family:"Spectral";font-style:normal;font-weight:700;font-display:swap;src:url("../../fonts/spectral-700.woff2") format("woff2")}
+    @font-face{font-family:"Spectral";font-style:italic;font-weight:700;font-display:swap;src:url("../../fonts/spectral-700-italic.woff2") format("woff2")}
+    :root{
+      --bg:#fff;
+      --fg:#000;
+      --muted:#5f5f5f;
+      --line:#dedede;
+      --line-strong:#bdbdbd;
+      --max:1280px;
+      --pad:clamp(24px,5vw,72px);
+      --article-max:760px;
+    }
+
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth;background:var(--bg)}
+    body{
+      margin:0;
+      background:var(--bg);
+      color:var(--fg);
+      font-family:Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing:antialiased;
+      text-rendering:optimizeLegibility;
+      overflow-x:hidden;
+    }
+
+    ::selection{background:#000;color:#fff}
+
+    a{color:inherit;text-decoration:none}
+
+    .shell{
+      width:min(100%, var(--max));
+      margin:0 auto;
+      padding-inline:var(--pad);
+    }
+
+    /* Nav: same fixed 76px bar as the main site, simplified to logo + back link */
+    .nav{
+      position:fixed;
+      z-index:40;
+      top:0;
+      left:0;
+      right:0;
+      height:76px;
+      display:flex;
+      align-items:center;
+      background:rgba(255,255,255,.78);
+      backdrop-filter:blur(16px);
+      border-bottom:1px solid rgba(0,0,0,.08);
+    }
+
+    .nav-inner{
+      width:min(100%, var(--max));
+      margin:0 auto;
+      padding-inline:var(--pad);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:32px;
+    }
+
+    .brand{ display:flex; align-items:center; gap:12px; }
+    .brand img{ height:48px; vertical-align:middle; }
+    .brand-text{ font-size:16px; font-weight:600; letter-spacing:-.01em; color:#111; white-space:nowrap; }
+    .brand-text .accent{ font-weight:500; color:var(--muted); }
+    @media (max-width:520px){ .brand-text{ display:none; } }
+
+    .back-link{
+      font-size:12px;
+      color:#4f4f4f;
+      letter-spacing:.04em;
+      transition:color .25s ease;
+    }
+    .back-link:hover{ color:#000; }
+    .nav-links{ display:flex; gap:20px; }
+
+    /* Article header + body */
+    main{ padding-top:76px; }
+
+    .article-head{
+      width:min(100%, var(--article-max) + var(--pad) * 2);
+      margin:0 auto;
+      padding:clamp(64px,10vw,120px) var(--pad) 32px;
+    }
+
+    .article-kicker{
+      font-size:11px;
+      letter-spacing:.16em;
+      text-transform:uppercase;
+      color:#6b6b6b;
+    }
+
+    .article-title{
+      margin-top:14px;
+      font-size:clamp(34px,5.2vw,58px);
+      line-height:1.05;
+      letter-spacing:-.03em;
+      font-weight:620;
+    }
+
+    .article-meta{
+      margin-top:18px;
+      font-size:13px;
+      color:var(--muted);
+    }
+    .article-meta a{ text-decoration:underline; text-underline-offset:2px; }
+    .article-meta a:hover{ color:#000; }
+
+    .article-body{
+      width:min(100%, var(--article-max) + var(--pad) * 2);
+      margin:0 auto;
+      padding:48px var(--pad) 140px;
+      border-top:1px solid var(--line);
+      margin-top:40px;
+      font-family:Spectral, Georgia, "Times New Roman", serif;
+      font-size:20px;
+      line-height:1.65;
+      color:#222;
+    }
+
+    .article-body > *:first-child{ margin-top:0; }
+
+    .article-body h2{
+      font-family:-apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", Inter, ui-sans-serif, "Segoe UI", Helvetica, Arial, sans-serif;
+      margin-top:56px;
+      font-size:clamp(24px,3.4vw,32px);
+      line-height:1.25;
+      letter-spacing:-.02em;
+      font-weight:620;
+      color:var(--fg);
+    }
+
+    .article-body h3{
+      font-family:-apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", Inter, ui-sans-serif, "Segoe UI", Helvetica, Arial, sans-serif;
+      margin-top:40px;
+      font-size:20px;
+      line-height:1.3;
+      font-weight:620;
+      color:var(--fg);
+    }
+
+    .article-body p{ margin-top:22px; }
+
+    .article-body ul,
+    .article-body ol{
+      margin-top:22px;
+      padding-left:1.3em;
+    }
+    .article-body li + li{ margin-top:10px; }
+
+    .article-body a{
+      text-decoration:underline;
+      text-underline-offset:2px;
+    }
+    .article-body a:hover{ color:var(--muted); }
+
+    .article-body strong{ font-weight:700; }
+
+    .article-body blockquote{
+      margin:32px 0;
+      padding-left:20px;
+      border-left:2px solid var(--fg);
+      color:#444;
+      font-style:italic;
+    }
+
+    .article-body code{
+      font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size:.88em;
+      background:#f4f4f4;
+      padding:.15em .4em;
+      border-radius:4px;
+    }
+
+    .article-body pre{
+      margin-top:22px;
+      padding:20px;
+      background:#0a0a0a;
+      color:#f4f4f4;
+      border-radius:10px;
+      overflow-x:auto;
+      font-size:13.5px;
+      line-height:1.6;
+    }
+    .article-body pre code{ background:none; padding:0; color:inherit; }
+
+    .article-body img{
+      display:block;
+      width:100%;
+      height:auto;
+      margin:32px 0;
+      border-radius:10px;
+      border:1px solid var(--line);
+    }
+
+    .article-body hr{
+      margin:48px 0;
+      border:none;
+      border-top:1px solid var(--line);
+    }
+
+    /* Fixed per-team sign-off, appended by the script below after the
+       real article content — see the CREDITS map near the bottom. */
+    .article-body .credits{ text-align:center; }
+
+    .article-foot{
+      width:min(100%, var(--article-max) + var(--pad) * 2);
+      margin:0 auto;
+      padding:0 var(--pad) 80px;
+      display:flex;
+      gap:20px;
+    }
+
+    /* Side nav to the team's other posts: hidden until there's room beside the reading column */
+    .article-side{ display:none; }
+
+    @media (min-width:1280px){
+      main{
+        display:grid;
+        grid-template-columns: 1fr calc(var(--article-max) + var(--pad) * 2) 220px 1fr;
+        column-gap:48px;
+        align-items:start;
+      }
+      main > .article-head,
+      main > .article-body,
+      main > .article-foot{ grid-column:2; width:100%; margin:0; }
+      main > .article-side{
+        display:block;
+        grid-column:3;
+        grid-row:1 / -1;
+        position:sticky;
+        top:110px;
+      }
+    }
+
+    .article-side-title{
+      font-size:11px;
+      letter-spacing:.14em;
+      text-transform:uppercase;
+      color:#6b6b6b;
+      margin-bottom:16px;
+    }
+    .article-side-list{ display:flex; flex-direction:column; gap:14px; }
+    .article-side-list a{ display:block; font-size:14px; line-height:1.4; color:#333; }
+    .article-side-list a:hover{ color:#000; text-decoration:underline; }
+    .article-side-empty{ font-size:13px; color:var(--muted); }
+    .article-side-current{ display:block; font-weight:650; color:#000; }
+
+    /* Footer: identical to the main site */
+    footer{ padding:44px 0 56px; }
+    .footer-inner{
+      width:min(100%, var(--max));
+      margin:0 auto;
+      padding-inline:var(--pad);
+      display:flex;
+      align-items:flex-end;
+      justify-content:space-between;
+      gap:30px;
+    }
+    .footer-brand{ font-size:26px; letter-spacing:-.03em; font-weight:600; }
+    .footer-note{ max-width:520px; color:#777; font-size:12px; line-height:1.6; text-align:right; }
+
+    .footer-bottom{
+      width:min(100%, var(--max));
+      margin:36px auto 0;
+      padding:22px var(--pad) 0;
+      border-top:1px solid var(--line);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:20px;
+      font-size:12px;
+      color:#777;
+    }
+    .footer-contact{ font-size:15px; font-weight:600; color:#000; }
+
+    @media (max-width:720px){
+      .footer-inner{ align-items:flex-start; flex-direction:column; }
+      .footer-note{ text-align:left; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="nav" aria-label="Primary">
+    <div class="nav-inner">
+      <a class="brand" href="../../index.html#top">
+        <img src="../../250711_logo_neomatrix_NM_BK_transparent@2x.png" alt="NeoMatrix">
+        <span class="brand-text">NeoMatrix<span class="accent"> AI</span></span>
+      </a>
+      <div class="nav-links">
+        <a class="back-link" href="index.html">← Vertex Posts</a>
+        <a class="back-link" href="../../index.html#blog">← Back to Blog</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <div class="article-head">
+      <div class="article-kicker">Vertex</div>
+      <!-- Replace with the post's real title, verbatim -->
+      <h1 class="article-title">Introducing NeoQuant, the Quant Desk That Never Sleeps</h1>
+      <!-- Optional: publish date, reading time, etc. Keep it short, one line. -->
+      <div class="article-meta">ARTICLE_META_HERE</div>
+    </div>
+
+    <!--
+      ARTICLE CONTENT START
+      Replace everything below (through ARTICLE CONTENT END) with the
+      converted article body. Use plain h2/h3/p/ul/ol/li/blockquote/code/
+      pre/img/a/strong/em tags — do not add new classes or inline styles,
+      the .article-body rules above already style all of these. The
+      content below this point is SAMPLE content only, showing what each
+      tag looks like — delete it and put the real article here.
+    -->
+    <div class="article-body">
+      <p><em>NeoQuant, part 1. Research capacity, turned from a hiring problem into a hardware decision.</em></p>
+
+      <p>For a quantitative fund, research capacity is the constraint that decides how many ideas reach the book, and it has always been bought one researcher at a time. NeoQuant changes what that capacity costs and how fast it grows.</p>
+
+      <p>NeoQuant is the alpha research program Team Vertex built to do, at machine speed, what a quantitative researcher does by hand. It reads a paper, states the mechanism, writes the factor as executable code, tests it against costs, and files the outcome. A research desk that wants more of that work has to hire. NeoQuant adds processors.</p>
+
+      <p>The method came before the software. Team Vertex has produced its live-traded alphas with this research process since June 2026. NeoQuant is that process written down as a program, so that it can run thousands of times and leave a trace each time.</p>
+
+      <p>Between 28 September and 18 October 2026, across 126 runs, NeoQuant wrote 24,600 factor programs and ran 7,564 full strategy backtests over 1,253 generations. 402 strategies earned a seat in its archive, the Hall of Fame, and 111 of them later gave up that seat to a stronger newcomer. All of it ran on a single server with four consumer graphics cards, and every one of those results grows with the hardware behind it.</p>
+
+      <img src="010-introducing-neoquant/cover.png" alt="Sixteen run lanes across ten generations; gold dots show archive seats">
+
+      <p><em>Sixteen independent runs of the October 2026 study, ten generations each. Each gold dot is one archive seat; 3,152 programs and 78 seats in total. Chart: Vertex.</em></p>
+
+      <h2>The Slow Part of Alpha Research</h2>
+
+      <p>Quantitative research is serial work. A researcher reads a paper or notices a market behaviour, names a mechanism, finds data that was available at the time, writes a factor, debugs it, checks which way it predicts, builds a signal, applies portfolio constraints, studies the periods where it failed, and writes the result down.</p>
+
+      <p>No single step is expensive to compute. Each one is slow because it needs a person's attention, and the steps run one after another. Taken by hand from a paper to a cost-aware backtest, a single idea occupies a researcher for days. Most ideas fail somewhere along the way, so most of those days end in a result that is filed and never traded.</p>
+
+      <blockquote>The scarce input in alpha research is attention, and attention is the one input that hardware cannot buy directly.</blockquote>
+
+      <p>A desk grows by hiring, and each hire takes months to become productive. Two researchers do not read the same paper twice as fast. They read two papers, and the desk's output rises by one person's worth.</p>
+
+      <h2>Days of Work, Done in Machine Time</h2>
+
+      <p>NeoQuant writes that serial cycle down as a program. Every step that used to wait for a person, from reading the source to the cost-aware backtest, is carried out by code and by a coding model, and a step that finishes hands its output straight to the next.</p>
+
+      <p>The result is a change in the unit of time. Averaged over the 21 days of the four study campaigns, NeoQuant wrote about 1,170 factor programs a day and ran about 360 full strategy backtests a day, each one net of trading fees, slippage and funding. Across all runs it completed about 60 generations a day, and every generation is a full research cycle from paper to verdict.</p>
+
+      <img src="010-introducing-neoquant/daily-averages.png" alt="Four figures: about 1,170 programs written a day, 360 full backtests a day, 60 generations a day, and 402 archive seats">
+
+      <p><em>Daily averages over the 21 days of the four study campaigns, 126 runs, 28 Sep to 18 Oct 2026. Chart: Vertex.</em></p>
+
+      <p>The researcher's role moves from producing each candidate to deciding about the ones that survive. Attention that went into debugging and bookkeeping goes into judgement.</p>
+
+      <h2>The Junior Quant's Workload</h2>
+
+      <p>On most quantitative desks, the slow part of the cycle belongs to junior quants. A senior researcher decides what is worth testing and what is worth trading. A junior quant does the work in between: replicating papers, coding factors, cleaning and aligning data, debugging, running backtests with costs, and writing up results. That workload is where most of a desk's research hours go, and it is the workload NeoQuant takes over.</p>
+
+      <p>Set side by side, the two differ on every axis that limits a desk's output.</p>
+
+      <img src="010-introducing-neoquant/junior-quant.png" alt="Two rows, junior quant and NeoQuant: working hours in a day, rejected ideas kept on record, and capacity ramping up over months against a step on day one">
+
+      <p><em>A junior quant and NeoQuant on three axes. Illustrative. Diagram: Vertex.</em></p>
+
+      <ul>
+        <li><strong>Throughput.</strong> A junior quant takes an idea from paper to cost-aware backtest in days. NeoQuant wrote about 1,170 factor programs and ran about 360 full strategy backtests a day.</li>
+        <li><strong>Hours.</strong> A junior quant works a working day. NeoQuant runs through nights and weekends, and a run that is interrupted resumes from its last saved generation.</li>
+        <li><strong>Growth.</strong> A new junior quant is hired, then takes months to become productive. A new NeoQuant run starts on the next free machine, with the same standard as every run before it.</li>
+        <li><strong>Consistency.</strong> People apply checks unevenly when they are tired or under deadline. NeoQuant applies the same gates, with the same thresholds, to every candidate it writes.</li>
+        <li><strong>Record.</strong> A junior quant's failed ideas usually leave no trace. NeoQuant writes every rejection to a ledger with the gate that stopped it and the reason, so the desk learns from the failures as well as the survivors.</li>
+        <li><strong>Data discipline.</strong> Look-ahead errors are a known hazard of hand-built backtests. In NeoQuant, the date limit on every paper query and the alignment of every data feed are enforced in code.</li>
+      </ul>
+
+      <p>The final decision stays with people, and NeoQuant makes it a better-informed one. Certification on data the search never saw, a written risk mandate and a named person's approval complete the path from archive entry to capital. The senior researcher's role becomes the one that matters most: setting the research agenda, reading the survivors, and making the decision.</p>
+
+      <p>For a desk, that changes the hiring question. Research capacity that used to be added one junior hire at a time is added one machine at a time, and the people the desk does hire spend their attention on judgement rather than on producing candidates.</p>
+
+      <h2>What This Means for a Fund</h2>
+
+      <p>Three things change when research runs on NeoQuant.</p>
+
+      <p>The cost of research becomes a hardware cost. A researcher is a fixed cost that arrives in whole units and takes months to become productive. A machine is bought or rented, starts producing on the day it is switched on, and can be reassigned when the research agenda changes. Capacity can be planned the way compute is planned.</p>
+
+      <p>The research standard is set in code. Gates, thresholds and data rules apply to every candidate in the same way, so the standard does not depend on who is on the desk that month, how tired they are, or how close a deadline is.</p>
+
+      <p>The research becomes auditable. Every archived strategy carries its sources, its code hash, its parents and its measurements, and every rejected candidate carries the gate and the reason that stopped it. A reviewer can trace any result back to the paper it came from and see what was tried and discarded along the way, instead of taking a backtest on trust.</p>
+
+      <h2>One Generation Is One Research Cycle</h2>
+
+      <p>NeoQuant works in runs, and a run works in generations. One generation is a complete research cycle of 19 steps: four run once when a run starts, and fifteen repeat.</p>
+
+      <p>A generation opens with a read of the market regime. Every third generation, a research round looks at a map of mechanism families against regimes and horizons, picks a cell that has barely been explored, drafts research briefs for it from a corpus of 690 quantitative finance papers, and then argues against each brief on costs, capacity, data timing and the named counterparty. A brief that survives the argument joins the paper index, where later generations can cite it like any other source.</p>
+
+      <p>Then the code is written, in three streams. The explore stream proposes a new mechanism from the literature. The exploit stream takes a strong existing factor and asks for an improved version. The recombine stream hands over two or three leading factors and asks for a synthesis. Every program is then tested in three stages, first as a factor, then as a signal, then as a complete strategy.</p>
+
+      <p>The generation closes with bookkeeping: the archive is updated, the mechanism map is redrawn, lessons from failures are appended, and the full state is saved.</p>
+
+      <h2>Stop, Resume, Reassign</h2>
+
+      <p>The saved state matters for scale. A run can be stopped after any generation and resumed later without losing a candidate, because everything it knows is on disk: its archive, its ledger of rejections, its lessons and its place in the schedule.</p>
+
+      <p>Hardware therefore does not have to be committed to a run for its whole life. A machine can be taken away for other work and given back, and a study can be paused and continued from the same generation. The research that has already been done is never repeated to recover from an interruption.</p>
+
+      <h2>Graphics Processors Write, Processor Cores Test</h2>
+
+      <p>Two kinds of hardware do the work, and each sets a different limit.</p>
+
+      <p>Graphics processors serve the coding model, Qwen3-Coder-Next, an open-weight model that runs on the team's own machines. Nothing in a run calls a hosted model. The number of programs written in an hour is therefore a property of the team's hardware, with no external quota and no per-request bill in the way. A logged generation sent 160 factor-writing tasks to the model at once.</p>
+
+      <img src="010-introducing-neoquant/write-and-test.png" alt="Left panel: a grid of 160 writing tasks on graphics processors. Right panel: factor, signal and strategy tests on processor cores">
+
+      <p><em>Graphics processors write, processor cores test. The 160 writing tasks were sent at once in one logged generation; the bars on the right are illustrative and carry no counts. Diagram: Vertex.</em></p>
+
+      <p>Processor cores run the tests. A program is parsed, executed on a small panel, scored on prediction, composed into a signal and backtested as a strategy. None of those steps waits on a person, and none waits on the model.</p>
+
+      <p>The division is what makes the growth predictable. More graphics processors raise the number of programs written at once. More cores raise the number tested at once. The two can be sized separately.</p>
+
+      <h2>Runs Share Nothing</h2>
+
+      <p>Each run has its own seed, its own archive and its own rejection ledger. No run reads another run's state, so a second machine adds a second run and takes nothing from the first.</p>
+
+      <p>The most recent completed study shows the arithmetic. Sixteen runs of ten generations each wrote 3,152 programs between them, close to 200 per run, and the total is the sum of sixteen independent contributions. The sixteenth run added about as many programs as the first.</p>
+
+      <h2>More Runs, More Survivors</h2>
+
+      <p>Programs written are an input. The output that matters is the number of strategies that clear every gate inside the loop and take a seat in an archive. In the same study, the sixteen runs admitted 78 strategies.</p>
+
+      <img src="010-introducing-neoquant/seats-by-run.png" alt="Sixteen bars of cumulative archive seats rising to 78 as 3,152 programs are written">
+
+      <p><em>Archive seats as runs are added, 16 equal-size runs of the October 2026 study. Chart: Vertex.</em></p>
+
+      <p>The total across many runs is the quantity that scales, and that is the reason to run many. Every seat then goes on to certification on a year the search never saw, and to a named person's approval.</p>
+
+      <p>The gates themselves do not change with volume. Their thresholds are fixed in each run's configuration, and none is relaxed as the number of candidates grows. More hardware buys more attempts at a fixed bar, and that bar judges every candidate the same way. The selection effect of searching at this volume is handled by that certification step, covered later in the series.</p>
+
+      <h2>Stronger Models, Same Bar</h2>
+
+      <p>Hardware is one lever. The language model is the other, and it improves on its own schedule.</p>
+
+      <p>In NeoQuant the model is a named entry in the configuration, not a dependency woven through the code. The team keeps configurations for several open-weight coding models, and moving a run to a different model is a change to that entry. The paper corpus, the data, the three test stages, the gates and their thresholds, and the ledgers stay exactly as they were.</p>
+
+      <p>That separation decides what a better model is worth. The model's job is to propose, and every proposal is judged by code that does not change with the model. A stronger model cannot change the bar, and certification on a year the search never saw still decides which candidates are kept. What it can change is how much of the run's budget survives to be judged.</p>
+
+      <p>A model that writes code which runs the first time, and ideas that differ from the last ones, puts more of the run's budget into testing. More of the same hardware then goes into research that can earn a seat.</p>
+
+      <p>The gain is also measurable. Model comparisons are run on the same seeds and against the same gates, so the effect of a new model is a counted difference in programs that run, ideas that are new and strategies admitted, rather than an impression.</p>
+
+      <p>Each new generation of open-weight coding models therefore arrives as an upgrade to NeoQuant, without a rebuild.</p>
+
+      <h2>What the Series Covers</h2>
+
+      <p>The series continues with what NeoQuant has produced and what makes it work.</p>
+
+      <ul>
+        <li><strong>Results.</strong> What the research has produced, from the archive to the live book.</li>
+        <li><strong>Rigor.</strong> How 24,600 programs became 402 Hall of Fame admissions, and why every survivor passed a test it could have failed.</li>
+        <li><strong>Reason.</strong> How each alpha is tied to one named paper, a stated mechanism and a recorded lineage.</li>
+      </ul>
+
+      <p>More posts follow.</p>
+    </div>
+    <!-- ARTICLE CONTENT END -->
+
+
+    <aside class="article-side">
+      <div class="article-side-title">More from Vertex</div>
+      <div class="article-side-list" id="article-side-list"></div>
+    </aside>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">NeoMatrix</div>
+      <div class="footer-note">
+        Modeling the Alpha Manifold.<br>
+        AI-native systematic investing built on nonlinear modeling, latent representations, and machine-scale alpha discovery.
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div>© 2026 NeoMatrix Inc.</div>
+      <div class="footer-contact">info@neomatrix.ai</div>
+    </div>
+  </footer>
+
+  <script src="../../posts_data.js"></script>
+  <script>
+    (function () {
+      const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const all = typeof LATEST_POSTS !== 'undefined' ? LATEST_POSTS : [];
+      const team = document.querySelector('.article-kicker').textContent.trim().toLowerCase();
+      const here = location.pathname.split('/').pop();
+      // Within a team, posts_data.js lists posts in publish order (001, 002,
+      // 003, ...). Keep that order so the list number is the post number.
+      const ranked = all.filter(p => p.team === team && p.localUrl)
+        .map((p, i) => Object.assign({}, p, { rank: i + 1 }));
+
+      const panel = document.getElementById('article-side-list');
+      if (panel) {
+        panel.innerHTML = ranked.length
+          ? ranked.map(p => {
+              const file = p.localUrl.split('/').pop();
+              const label = p.rank + '. ' + esc(p.title);
+              return file === here
+                ? '<span class="article-side-current">' + label + '</span>'
+                : '<a href="' + esc(file) + '">' + label + '</a>';
+            }).join('')
+          : '<span class="article-side-empty">No posts yet.</span>';
+      }
+
+      const self = ranked.find(p => p.localUrl.split('/').pop() === here);
+      const meta = document.querySelector('.article-meta');
+      if (self && meta) {
+        const months = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+        const dateParts = self.date.split('-').map(Number);
+        const dateStr = months[dateParts[1] - 1] + ' ' + dateParts[2] + ', ' + dateParts[0];
+        meta.innerHTML = self.url
+          ? dateStr + ' &nbsp;·&nbsp; <a href="' + esc(self.url) + '" target="_blank" rel="noopener">Read on Substack ↗</a>'
+          : dateStr;
+      }
+
+      // Fixed per-team sign-off. Same text on every post for that team,
+      // so it lives here once instead of being pasted into each page.
+      const CREDITS = {
+        axiom: '<p><strong>Team Axiom</strong> — Financial AI Infrastructure</p>' +
+          '<p>Led by <strong>Hyunho Lee</strong></p>' +
+          '<p>with <strong>Sehee Jang</strong>, <strong>Keehong Rhee</strong>, <strong>Junho Song</strong></p>' +
+          '<p><a href="https://neomatrix.ai" target="_blank" rel="noopener">www.NeoMatrix.ai</a></p>' +
+          '<p><a href="https://x.com/NeoMatrixAI" target="_blank" rel="noopener">X: @NeoMatrixAI</a></p>',
+        vertex: '<p><strong>Team Vertex</strong> — AI Alpha Research</p>' +
+          '<p>Led by <strong>Sehee Jang</strong></p>' +
+          '<p>with <strong>Hyunho Lee</strong>, <strong>Keehong Rhee</strong>, <strong>Junho Song</strong></p>' +
+          '<p><a href="https://neomatrix.ai" target="_blank" rel="noopener">www.NeoMatrix.ai</a></p>' +
+          '<p><a href="https://x.com/NeoMatrixAI" target="_blank" rel="noopener">X: @NeoMatrixAI</a></p>',
+      };
+      const body = document.querySelector('.article-body');
+      if (body && CREDITS[team]) {
+        body.insertAdjacentHTML('beforeend', '<hr><div class="credits">' + CREDITS[team] + '</div>');
+      }
+    })();
+  </script>
+
+
+</body>
+</html>

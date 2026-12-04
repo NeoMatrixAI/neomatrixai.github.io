@@ -138,4 +138,9 @@ const LATEST_POSTS = [
       platform: 'substack', team: 'vertex', localUrl: 'blog/vertex/009-leaky-bucket.html',
       thumb: 'blog/vertex/009-leaky-bucket/thumb.png',
       url: 'https://neomatrixai.substack.com/p/rookie-mistake-no-3-the-leaky-bucket', date: '2026-11-27' },
+    { title: 'Introducing NeoQuant, the Quant Desk That Never Sleeps',
+      subtitle: 'NeoQuant, part 1. Research capacity, turned from a hiring problem into a hardware decision.',
+      platform: 'substack', team: 'vertex', localUrl: 'blog/vertex/010-introducing-neoquant.html',
+      thumb: 'blog/vertex/010-introducing-neoquant/thumb.png',
+      url: 'https://neomatrixai.substack.com/p/introducing-neoquant-the-quant-desk', date: '2026-12-04' },
 ];
