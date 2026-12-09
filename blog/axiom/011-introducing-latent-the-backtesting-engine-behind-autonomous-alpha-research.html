@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Latent, part 1. A backtester that behaves like the live account, with the remaining gap measured." />
+  <title>Introducing Latent: The Backtesting Engine Behind Autonomous Alpha Research · NeoMatrix</title>
+
+  <style>
+    @font-face{font-family:"Spectral";font-style:normal;font-weight:400;font-display:swap;src:url("../../fonts/spectral-400.woff2") format("woff2")}
+    @font-face{font-family:"Spectral";font-style:italic;font-weight:400;font-display:swap;src:url("../../fonts/spectral-400-italic.woff2") format("woff2")}
+    @font-face{font-family:"Spectral";font-style:normal;font-weight:700;font-display:swap;src:url("../../fonts/spectral-700.woff2") format("woff2")}
+    @font-face{font-family:"Spectral";font-style:italic;font-weight:700;font-display:swap;src:url("../../fonts/spectral-700-italic.woff2") format("woff2")}
+    :root{
+      --bg:#fff;
+      --fg:#000;
+      --muted:#5f5f5f;
+      --line:#dedede;
+      --line-strong:#bdbdbd;
+      --max:1280px;
+      --pad:clamp(24px,5vw,72px);
+      --article-max:760px;
+    }
+
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth;background:var(--bg)}
+    body{
+      margin:0;
+      background:var(--bg);
+      color:var(--fg);
+      font-family:Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing:antialiased;
+      text-rendering:optimizeLegibility;
+      overflow-x:hidden;
+    }
+
+    ::selection{background:#000;color:#fff}
+
+    a{color:inherit;text-decoration:none}
+
+    .shell{
+      width:min(100%, var(--max));
+      margin:0 auto;
+      padding-inline:var(--pad);
+    }
+
+    /* Nav: same fixed 76px bar as the main site, simplified to logo + back link */
+    .nav{
+      position:fixed;
+      z-index:40;
+      top:0;
+      left:0;
+      right:0;
+      height:76px;
+      display:flex;
+      align-items:center;
+      background:rgba(255,255,255,.78);
+      backdrop-filter:blur(16px);
+      border-bottom:1px solid rgba(0,0,0,.08);
+    }
+
+    .nav-inner{
+      width:min(100%, var(--max));
+      margin:0 auto;
+      padding-inline:var(--pad);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:32px;
+    }
+
+    .brand{ display:flex; align-items:center; gap:12px; }
+    .brand img{ height:48px; vertical-align:middle; }
+    .brand-text{ font-size:16px; font-weight:600; letter-spacing:-.01em; color:#111; white-space:nowrap; }
+    .brand-text .accent{ font-weight:500; color:var(--muted); }
+    @media (max-width:520px){ .brand-text{ display:none; } }
+
+    .back-link{
+      font-size:12px;
+      color:#4f4f4f;
+      letter-spacing:.04em;
+      transition:color .25s ease;
+    }
+    .back-link:hover{ color:#000; }
+    .nav-links{ display:flex; gap:20px; }
+
+    /* Article header + body */
+    main{ padding-top:76px; }
+
+    .article-head{
+      width:min(100%, var(--article-max) + var(--pad) * 2);
+      margin:0 auto;
+      padding:clamp(64px,10vw,120px) var(--pad) 32px;
+    }
+
+    .article-kicker{
+      font-size:11px;
+      letter-spacing:.16em;
+      text-transform:uppercase;
+      color:#6b6b6b;
+    }
+
+    .article-title{
+      margin-top:14px;
+      font-size:clamp(34px,5.2vw,58px);
+      line-height:1.05;
+      letter-spacing:-.03em;
+      font-weight:620;
+    }
+
+    .article-meta{
+      margin-top:18px;
+      font-size:13px;
+      color:var(--muted);
+    }
+    .article-meta a{ text-decoration:underline; text-underline-offset:2px; }
+    .article-meta a:hover{ color:#000; }
+
+    .article-body{
+      width:min(100%, var(--article-max) + var(--pad) * 2);
+      margin:0 auto;
+      padding:48px var(--pad) 140px;
+      border-top:1px solid var(--line);
+      margin-top:40px;
+      font-family:Spectral, Georgia, "Times New Roman", serif;
+      font-size:20px;
+      line-height:1.65;
+      color:#222;
+    }
+
+    .article-body > *:first-child{ margin-top:0; }
+
+    .article-body h2{
+      font-family:-apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", Inter, ui-sans-serif, "Segoe UI", Helvetica, Arial, sans-serif;
+      margin-top:56px;
+      font-size:clamp(24px,3.4vw,32px);
+      line-height:1.25;
+      letter-spacing:-.02em;
+      font-weight:620;
+      color:var(--fg);
+    }
+
+    .article-body h3{
+      font-family:-apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", Inter, ui-sans-serif, "Segoe UI", Helvetica, Arial, sans-serif;
+      margin-top:40px;
+      font-size:20px;
+      line-height:1.3;
+      font-weight:620;
+      color:var(--fg);
+    }
+
+    .article-body p{ margin-top:22px; }
+
+    .article-body ul,
+    .article-body ol{
+      margin-top:22px;
+      padding-left:1.3em;
+    }
+    .article-body li + li{ margin-top:10px; }
+
+    .article-body a{
+      text-decoration:underline;
+      text-underline-offset:2px;
+    }
+    .article-body a:hover{ color:var(--muted); }
+
+    .article-body strong{ font-weight:700; }
+
+    .article-body blockquote{
+      margin:32px 0;
+      padding-left:20px;
+      border-left:2px solid var(--fg);
+      color:#444;
+      font-style:italic;
+    }
+
+    .article-body code{
+      font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size:.88em;
+      background:#f4f4f4;
+      padding:.15em .4em;
+      border-radius:4px;
+    }
+
+    .article-body pre{
+      margin-top:22px;
+      padding:20px;
+      background:#0a0a0a;
+      color:#f4f4f4;
+      border-radius:10px;
+      overflow-x:auto;
+      font-size:13.5px;
+      line-height:1.6;
+    }
+    .article-body pre code{ background:none; padding:0; color:inherit; }
+
+    .article-body img{
+      display:block;
+      width:100%;
+      height:auto;
+      margin:32px 0;
+      border-radius:10px;
+      border:1px solid var(--line);
+    }
+
+    .article-body hr{
+      margin:48px 0;
+      border:none;
+      border-top:1px solid var(--line);
+    }
+
+    /* Fixed per-team sign-off, appended by the script below after the
+       real article content — see the CREDITS map near the bottom. */
+    .article-body .credits{ text-align:center; }
+
+    .article-foot{
+      width:min(100%, var(--article-max) + var(--pad) * 2);
+      margin:0 auto;
+      padding:0 var(--pad) 80px;
+      display:flex;
+      gap:20px;
+    }
+
+    /* Side nav to the team's other posts: hidden until there's room beside the reading column */
+    .article-side{ display:none; }
+
+    @media (min-width:1280px){
+      main{
+        display:grid;
+        grid-template-columns: 1fr calc(var(--article-max) + var(--pad) * 2) 220px 1fr;
+        column-gap:48px;
+        align-items:start;
+      }
+      main > .article-head,
+      main > .article-body,
+      main > .article-foot{ grid-column:2; width:100%; margin:0; }
+      main > .article-side{
+        display:block;
+        grid-column:3;
+        grid-row:1 / -1;
+        position:sticky;
+        top:110px;
+      }
+    }
+
+    .article-side-title{
+      font-size:11px;
+      letter-spacing:.14em;
+      text-transform:uppercase;
+      color:#6b6b6b;
+      margin-bottom:16px;
+    }
+    .article-side-list{ display:flex; flex-direction:column; gap:14px; }
+    .article-side-list a{ display:block; font-size:14px; line-height:1.4; color:#333; }
+    .article-side-list a:hover{ color:#000; text-decoration:underline; }
+    .article-side-empty{ font-size:13px; color:var(--muted); }
+    .article-side-current{ display:block; font-weight:650; color:#000; }
+
+    /* Footer: identical to the main site */
+    footer{ padding:44px 0 56px; }
+    .footer-inner{
+      width:min(100%, var(--max));
+      margin:0 auto;
+      padding-inline:var(--pad);
+      display:flex;
+      align-items:flex-end;
+      justify-content:space-between;
+      gap:30px;
+    }
+    .footer-brand{ font-size:26px; letter-spacing:-.03em; font-weight:600; }
+    .footer-note{ max-width:520px; color:#777; font-size:12px; line-height:1.6; text-align:right; }
+
+    .footer-bottom{
+      width:min(100%, var(--max));
+      margin:36px auto 0;
+      padding:22px var(--pad) 0;
+      border-top:1px solid var(--line);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:20px;
+      font-size:12px;
+      color:#777;
+    }
+    .footer-contact{ font-size:15px; font-weight:600; color:#000; }
+
+    @media (max-width:720px){
+      .footer-inner{ align-items:flex-start; flex-direction:column; }
+      .footer-note{ text-align:left; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="nav" aria-label="Primary">
+    <div class="nav-inner">
+      <a class="brand" href="../../index.html#top">
+        <img src="../../250711_logo_neomatrix_NM_BK_transparent@2x.png" alt="NeoMatrix">
+        <span class="brand-text">NeoMatrix<span class="accent"> AI</span></span>
+      </a>
+      <div class="nav-links">
+        <a class="back-link" href="index.html">← Axiom Posts</a>
+        <a class="back-link" href="../../index.html#blog">← Back to Blog</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <div class="article-head">
+      <div class="article-kicker">Axiom</div>
+      <!-- Replace with the post's real title, verbatim -->
+      <h1 class="article-title">Introducing Latent: The Backtesting Engine Behind Autonomous Alpha Research</h1>
+      <!-- Optional: publish date, reading time, etc. Keep it short, one line. -->
+      <div class="article-meta">ARTICLE_META_HERE</div>
+    </div>
+
+    <!--
+      ARTICLE CONTENT START
+      Replace everything below (through ARTICLE CONTENT END) with the
+      converted article body. Use plain h2/h3/p/ul/ol/li/blockquote/code/
+      pre/img/a/strong/em tags — do not add new classes or inline styles,
+      the .article-body rules above already style all of these. The
+      content below this point is SAMPLE content only, showing what each
+      tag looks like — delete it and put the real article here.
+    -->
+    <div class="article-body">
+      <p><em>Latent, part 1. A backtester that behaves like the live account, with the remaining gap measured.</em></p>
+
+      <p>In 2014 four researchers <a href="https://scholarworks.wmich.edu/math_pubs/40/">proved</a> that high simulated performance is easily achievable after backtesting a relatively small number of alternative strategy configurations, and that the more configurations are tried, the more likely the winning backtest is overfit.</p>
+
+      <p>When AI agents generate and refine investment strategies at scale, a backtester becomes more than a simulation tool. It becomes the environment against which research decisions are evaluated. If that environment is wrong, faster research can mean finding its flaws faster, rather than finding better strategies.</p>
+
+      <p>The backtester decides whether a result means anything, and it decides how cheaply the next idea can be tried. Latent is the backtesting engine NeoMatrix developed itself.</p>
+
+      <img src="011-introducing-latent-the-backtesting-engine-behind-autonomous-alpha-research/grid-computing-racks.jpg" alt="A cable aisle between racks of servers lit in blue, in a grid computing center">
+
+      <p><em>A cable aisle in a grid computing center at Fermilab, a place built to run many independent jobs side by side. Latent runs backtests the same way, up to 36 at a time. Photo: ENERGY.GOV, via <a href="https://commons.wikimedia.org/wiki/File:Cable_racks_at_grid_computing_center,_Fermilab_with_blue_lights.jpg">Wikimedia Commons</a>, public domain.</em></p>
+
+      <hr>
+
+      <h2>What Latent Is</h2>
+
+      <p>Latent is the backtest engine of NeoMatrix. You submit a strategy and a period, a worker runs it, and you get back the portfolio's return curve, the weights it held and an HTML report. The one-line description in our own documentation reads as the design brief: a bar-driven crypto backtesting engine that behaves like the live account.</p>
+
+      <p>Two systems depend on that sentence being true. Compositor, the core that runs our live accounts and blends many strategies' targets into one order per coin (we describe it in <a href="https://neomatrixai.substack.com/p/one-number-dozens-of-strategies">an earlier overview</a>), imports Latent's signal engine to compute real target weights. And a separate check submits a backtest of every live alpha to Latent every hour and compares it with what the account did, which is how we measure the gap that remains (the <a href="https://neomatrixai.substack.com/p/backtest-and-live-shared-a-spec-now">overview</a> gives the outline).</p>
+
+      <hr>
+
+      <h2>Why We Left Zipline</h2>
+
+      <p>We did not start from a blank page. Our first backtester was <a href="https://github.com/quantopian/zipline">zipline</a>, the open-source engine Quantopian built for US stocks, adapted to crypto perpetual futures that trade every minute of every day in fractional quantities. It already had portfolio accounting, a simulation clock, an order-fill model and performance metrics. Everything it had been tested on was stocks, and three assumptions about stocks were baked into it.</p>
+
+      <img src="011-introducing-latent-the-backtesting-engine-behind-autonomous-alpha-research/zipline-vs-latent.png" alt="A table of six limits in zipline and how Latent handles each: whole-unit orders, integer prices, daily and minute bars, a stock calendar, no funding in the engine, and separate live and backtest data layers">
+
+      <p>Quantities were whole numbers. We ordered 0.887 BTC in a backtest and the portfolio stayed at exactly 100,000 dollars, with Bitcoin priced correctly at the fill layer and no exception anywhere. The quantity was declared as an integer in compiled code, a check dropped any order smaller than one unit, and a rounding step cut the order to an integer on its way out, so 0.887 became zero. Minute prices were stored as integers multiplied by a thousand, so a coin trading below a tenth of a cent was stored as zero. Editing the Python changed nothing, because the parts that mattered were compiled and had to be patched and rebuilt with every container.</p>
+
+      <p>Time came in two sizes. Zipline knows daily and minute bars and nothing between, while many of our strategies rebalance every 5 or 15 minutes. Fed 319 five-minute bars for a period that holds 1,591 one-minute slots from the first bar to the last, the engine filled the difference with blanks, and carrying one bar size through seven layers of the engine meant four separate timestamp formulas had to agree character for character.</p>
+
+      <p>The calendar assumed a market that closes. Trading days per year, business days per month and weekends dropped from drawdown windows all produced a plausible number and no error for a market that never stops.</p>
+
+      <p>Two more gaps sat around the engine. Funding payments, which a stock engine has no notion of, were added by a script outside it, and live trading and the backtest reached the market data through two data layers written separately, which left room for them to drift. Each fix widened the gap from the original, and the code got harder to touch with every change. We also measured speed on its own: a day of rebalancing, 1,440 events, took four to five seconds, while pulling four months of history for 67 symbols took four minutes and forty-two seconds, so the engine was not the slow part either. Latent is what we built instead, a bar-driven engine made for a market that never closes and for the live system it has to agree with.</p>
+
+      <hr>
+
+      <h2>A Market That Never Closes</h2>
+
+      <p>Latent steps through bars of 1 minute, 5 minutes, 15 minutes, 1 hour or 1 day, every minute of every day of a 365-day year. Quantities are fractional, bounded only by the exchange's own lot size. Perpetual futures <a href="https://arxiv.org/abs/2212.06888">charge funding payments between longs and shorts</a>, so for futures funding is on by default. Each bar pays the funding that accrued on the previous weights, summed over the hourly funding grid that falls inside the bar.</p>
+
+      <hr>
+
+      <h2>A Strategy Is a Folder</h2>
+
+      <p>A strategy in Latent, which we call an alpha, is not a script. It is a folder of Python modules in four layers and one config file. Utilities compute a value per asset from a rolling window of prices, such as volatility or momentum. A factor combines them into a score per asset, positive for long and negative for short. A signal turns the score and the volatility into target weights. A core folder holds helpers the other three share.</p>
+
+      <p>What the author does not write is the loop. The server cuts the windows, runs the rebalances, normalizes the weights, decides the universe, simulates the fills and keeps the books. Every window is cut to end just before the rebalance bar, so a strategy is not handed the bar it is deciding about. The folder is uploaded exactly as it exists on the author's machine, and live trading reads the same folder.</p>
+
+      <hr>
+
+      <h2>Fills That Follow the Exchange's Rules</h2>
+
+      <p>A backtester can fill whatever the signal asks. Latent replays the mechanics of the venue, and the list is short and concrete. An order below the exchange's minimum notional, $5, is skipped. A quantity is rounded down to the exchange's lot step, except a full close, which sends the exact remaining quantity. A flip from long to short is two orders, close and then open, and if the new position falls below the minimum size the account ends up flat. When margin runs out, closing orders go first and openings follow in the strategy's order until the available margin is gone. A stop-loss or take-profit is judged on the bar's high and low, the stop wins when both are touched, and the fill is at the trigger price.</p>
+
+      <img src="011-introducing-latent-the-backtesting-engine-behind-autonomous-alpha-research/fill-rules.png" alt="A rebalance passing through five stages: minimum order, lot step, direction flip, margin, and stop-loss with take-profit">
+
+      <p>Costs are a rate on turnover, commission plus slippage, with funding charged on top. Where the order book matters, an optional cost model replaces the flat slippage: it walks twenty levels of the book for the size of each order and charges the gap between the average price of that walk and the mid price. The fill itself still happens at the previous bar's close, and the walk decides only what the trade costs. A symbol with no snapshot, or an order larger than the book, pays the flat slippage instead. It reads the book one minute after the rebalance by default, because our live orders fill a median 115 seconds after the decision.</p>
+
+      <p>We checked that model against 1,612 of our own live fills, where the cost came out as the spread plus the depth the order ate, from 0.9 basis points on the most liquid names to 5.9 on the rest. The walk has no fitted parameters, so those fills were a test and not training data. It reproduced the price each order actually got with a median error of 0.0 basis points, and the price drift between decision and fill averaged zero. The aim of all of this is that the book a backtest produces is the book a live account would have held.</p>
+
+      <hr>
+
+      <h2>The Same Code on Both Sides</h2>
+
+      <p>Latent can drift away from the system it tests, the way two separately written programs do. We narrowed that gap by sharing the code instead of a description of it. Compositor keeps a copy of Latent's strategy package, 13 files, with a SHA-256 hash for each one, its test suite fails if any file's content differs, and both sides pin the same Python 3.11.15, numpy 1.24.4, pandas 1.5.3 and scipy 1.10.1. What is still not shared is the fill simulator, because live trading does not simulate anything, and that difference is what the hourly comparison watches. A bug in the shared code would sit on both sides and the comparison could not see it; it measures the fills, not the signal.</p>
+
+      <p>Here is what the comparison showed in the figures we last published, which are a single hourly run and not a trend. That run had a comparison for 24 of 26 live alphas over a window of about 6.6 days and bars of 15 minutes at the median. <strong>The median alpha tracked its live counterpart with a tracking error of 16.8 basis points per bar, the standard deviation of the difference between their returns, and ended 1.1 percent away from it, measured as the gap between the two value curves at the end of the window. At the 90th percentile the end-of-window gap was 9.0 percent, and at the worst alpha 15.1 percent.</strong> Each alpha has its own bar size, so the per-bar error does not compare across alphas, and the end-of-window gap is the figure that does. Latent is built to match live, and these numbers are the distance that is left. The two figures measure different things. The 0.0 basis points is the error in the price of single fills, from the cost model alone, while the end-of-window gap adds up over about 6.6 days every difference in fills, the 115 seconds between decision and fill, fees, funding and, where the optional cost model is on, orders that fall back to flat slippage when there is no snapshot. We have not broken that distance down by cause, and there may be causes we have not found.</p>
+
+      <p>Runs now also record what produced them: the engine image, the config the engine actually received, and a hash of each module file. Submit the same code and config again as the same user and Latent returns the earlier result, while it is still stored, instead of running it twice. A result can be traced to the exact code that made it.</p>
+
+      <hr>
+
+      <h2>From Submit to Result</h2>
+
+      <p>The API never runs a backtest. It checks the request, hands it to a pool of workers and answers with a job ID, and the client polls for the result. Four workers with nine slots each run up to 36 backtests at once, each in its own child process under an 8 GiB memory ceiling.</p>
+
+      <p>Since its first job in late July, Latent has completed 58,284 backtests, 13,395 of them in the last 30 days. A repeat submission that is answered from a stored result starts no run, so it is not in the count. Over the last seven days it completed 3,829, with a median of 32 seconds from submit to result and a 90th percentile of 44 seconds, queue wait included.</p>
+
+      <p>Most of that volume is the hourly comparison against live accounts, not research. Of last week's 3,829 runs, 2,696 came from one account in the first two minutes of an hour, which is when the comparison starts. So the count says more about how often we check than about how much we explore, and the median is mostly the time of a comparison run. The interface is the same whether a person or a program calls it, and the guide that ships with it includes prompts for having an AI model write the strategy modules.</p>
+
+      <img src="011-introducing-latent-the-backtesting-engine-behind-autonomous-alpha-research/latent-in-numbers.png" alt="Latent in numbers: 58,284 completed backtests, 36 at the same time, 3,829 in the last seven days with a median of 32 seconds, and a split of the last seven days into 2,696 likely hourly comparison runs and 1,133 other runs">
+
+      <p>A finished run leaves the return curve, the weights actually held, the weights the strategy asked for and the per-asset returns. The engine computes 25 metrics, from Sharpe and Calmar to maximum drawdown, VaR and CVaR at 95 percent and the total funding paid, and the HTML report adds seven charts and a timing breakdown that shows which module spent the seconds.</p>
+
+      <hr>
+
+      <h2>What Latent Does Not Do</h2>
+
+      <p>Latent is bar-driven, and that sets its limits. A strategy outputs target weights at its rebalance times and the engine decides the trades, so a strategy cannot rest a limit order, hold a place in a queue or be partly filled. Fills are all-or-nothing at the previous bar's close. There is no model of liquidation prices, and the only market impact is the optional book walk, which prices each order against a snapshot and leaves the book unchanged for the next one. A stop is filled at its trigger price even when the market gapped through it. Tick and order-book data can be read as inputs, for the last 30 days of order-book ticks and the last 14 days of second bars, but the simulation itself runs on one-minute bars and up. A strategy that depends on queue position or on reacting within a second cannot be tested here. An event-driven engine models individual orders and market events. Latent works from bars and target weights, so a run does less work than an event simulation would, and that is the detail it gives up.</p>
+
+      <p>Cheap runs also bring back the problem from the start. Latent reports each run's numbers on their own. It keeps a record of every job, but it does not group them into one research effort, so a loop that submits thousands of variants will find winners by luck. Counting the tries and discounting the winners is a separate step that Latent does not perform. Today it serves our own research and live systems, and it is not open to outside users.</p>
+
+      <p><strong>Latent does one thing: it makes a backtest behave like the live account, and an hourly comparison tells us by how much it does not. What the answers are worth also depends on how many times we asked, and Latent does not count that for us.</strong></p>
+
+      <p>A backtester does not have to be perfect. But its distance from reality should be measurable. As autonomous research scales, that distance matters as much as the number of experiments we can run.</p>
+
+      <hr>
+
+      <h2>Sources</h2>
+
+      <ul>
+        <li>Bailey, D.H., Borwein, J.M., López de Prado, M. and Zhu, Q.J. (2014). "Pseudo-Mathematics and Financial Charlatanism: The Effects of Backtest Overfitting on Out-of-Sample Performance." <em>Notices of the American Mathematical Society</em> 61(5), 458-471 (high simulated performance is easily achievable after backtesting a relatively small number of alternative strategy configurations, and the probability of overfitting rises with the number tried). <a href="https://scholarworks.wmich.edu/math_pubs/40/">Link</a></li>
+        <li>He, S., Manela, A., Ross, O. and von Wachter, V. "Fundamentals of Perpetual Futures." arXiv:2212.06888 (long holders make periodic funding payments to short holders, which keeps the futures price close to spot). <a href="https://arxiv.org/abs/2212.06888">Link</a></li>
+      </ul>
+    </div>
+    <!-- ARTICLE CONTENT END -->
+
+
+    <aside class="article-side">
+      <div class="article-side-title">More from Axiom</div>
+      <div class="article-side-list" id="article-side-list"></div>
+    </aside>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">NeoMatrix</div>
+      <div class="footer-note">
+        Modeling the Alpha Manifold.<br>
+        AI-native systematic investing built on nonlinear modeling, latent representations, and machine-scale alpha discovery.
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div>© 2026 NeoMatrix Inc.</div>
+      <div class="footer-contact">info@neomatrix.ai</div>
+    </div>
+  </footer>
+
+  <script src="../../posts_data.js"></script>
+  <script>
+    (function () {
+      const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const all = typeof LATEST_POSTS !== 'undefined' ? LATEST_POSTS : [];
+      const team = document.querySelector('.article-kicker').textContent.trim().toLowerCase();
+      const here = location.pathname.split('/').pop();
+      // Within a team, posts_data.js lists posts in publish order (001, 002,
+      // 003, ...). Keep that order so the list number is the post number.
+      const ranked = all.filter(p => p.team === team && p.localUrl)
+        .map((p, i) => Object.assign({}, p, { rank: i + 1 }));
+
+      const panel = document.getElementById('article-side-list');
+      if (panel) {
+        panel.innerHTML = ranked.length
+          ? ranked.map(p => {
+              const file = p.localUrl.split('/').pop();
+              const label = p.rank + '. ' + esc(p.title);
+              return file === here
+                ? '<span class="article-side-current">' + label + '</span>'
+                : '<a href="' + esc(file) + '">' + label + '</a>';
+            }).join('')
+          : '<span class="article-side-empty">No posts yet.</span>';
+      }
+
+      const self = ranked.find(p => p.localUrl.split('/').pop() === here);
+      const meta = document.querySelector('.article-meta');
+      if (self && meta) {
+        const months = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+        const dateParts = self.date.split('-').map(Number);
+        const dateStr = months[dateParts[1] - 1] + ' ' + dateParts[2] + ', ' + dateParts[0];
+        meta.innerHTML = self.url
+          ? dateStr + ' &nbsp;·&nbsp; <a href="' + esc(self.url) + '" target="_blank" rel="noopener">Read on Substack ↗</a>'
+          : dateStr;
+      }
+
+      // Fixed per-team sign-off. Same text on every post for that team,
+      // so it lives here once instead of being pasted into each page.
+      const CREDITS = {
+        axiom: '<p><strong>Team Axiom</strong> — Financial AI Infrastructure</p>' +
+          '<p>Led by <strong>Hyunho Lee</strong></p>' +
+          '<p>with <strong>Sehee Jang</strong>, <strong>Keehong Rhee</strong>, <strong>Junho Song</strong></p>' +
+          '<p><a href="https://neomatrix.ai" target="_blank" rel="noopener">www.NeoMatrix.ai</a></p>' +
+          '<p><a href="https://x.com/NeoMatrixAI" target="_blank" rel="noopener">X: @NeoMatrixAI</a></p>',
+        vertex: '<p><strong>Team Vertex</strong> — AI Alpha Research</p>' +
+          '<p>Led by <strong>Sehee Jang</strong></p>' +
+          '<p>with <strong>Hyunho Lee</strong>, <strong>Keehong Rhee</strong>, <strong>Junho Song</strong></p>' +
+          '<p><a href="https://neomatrix.ai" target="_blank" rel="noopener">www.NeoMatrix.ai</a></p>' +
+          '<p><a href="https://x.com/NeoMatrixAI" target="_blank" rel="noopener">X: @NeoMatrixAI</a></p>',
+      };
+      const body = document.querySelector('.article-body');
+      if (body && CREDITS[team]) {
+        body.insertAdjacentHTML('beforeend', '<hr><div class="credits">' + CREDITS[team] + '</div>');
+      }
+    })();
+  </script>
+
+
+</body>
+</html>
