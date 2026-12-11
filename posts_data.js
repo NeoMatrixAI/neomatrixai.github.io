@@ -148,4 +148,9 @@ const LATEST_POSTS = [
       platform: 'substack', team: 'vertex', localUrl: 'blog/vertex/010-introducing-neoquant.html',
       thumb: 'blog/vertex/010-introducing-neoquant/thumb.png',
       url: 'https://neomatrixai.substack.com/p/introducing-neoquant-the-quant-desk', date: '2026-12-04' },
+    { title: 'Team Vertex Fund: +15.0% Through a 53% Bitcoin Crash',
+      subtitle: 'A full year\'s category return, earned in six months.',
+      platform: 'substack', team: 'vertex', localUrl: 'blog/vertex/011-team-vertex-fund-six-months.html',
+      thumb: 'blog/vertex/011-team-vertex-fund-six-months/thumb.png',
+      url: 'https://neomatrixai.substack.com/p/team-vertex-fund-150-through-a-53', date: '2026-12-11' },
 ];

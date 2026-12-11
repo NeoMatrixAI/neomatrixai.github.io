@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="A full year&#x27;s category return, earned in six months." />
+  <title>Team Vertex Fund: +15.0% Through a 53% Bitcoin Crash · NeoMatrix</title>
+
+  <style>
+    @font-face{font-family:"Spectral";font-style:normal;font-weight:400;font-display:swap;src:url("../../fonts/spectral-400.woff2") format("woff2")}
+    @font-face{font-family:"Spectral";font-style:italic;font-weight:400;font-display:swap;src:url("../../fonts/spectral-400-italic.woff2") format("woff2")}
+    @font-face{font-family:"Spectral";font-style:normal;font-weight:700;font-display:swap;src:url("../../fonts/spectral-700.woff2") format("woff2")}
+    @font-face{font-family:"Spectral";font-style:italic;font-weight:700;font-display:swap;src:url("../../fonts/spectral-700-italic.woff2") format("woff2")}
+    :root{
+      --bg:#fff;
+      --fg:#000;
+      --muted:#5f5f5f;
+      --line:#dedede;
+      --line-strong:#bdbdbd;
+      --max:1280px;
+      --pad:clamp(24px,5vw,72px);
+      --article-max:760px;
+    }
+
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth;background:var(--bg)}
+    body{
+      margin:0;
+      background:var(--bg);
+      color:var(--fg);
+      font-family:Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing:antialiased;
+      text-rendering:optimizeLegibility;
+      overflow-x:hidden;
+    }
+
+    ::selection{background:#000;color:#fff}
+
+    a{color:inherit;text-decoration:none}
+
+    .shell{
+      width:min(100%, var(--max));
+      margin:0 auto;
+      padding-inline:var(--pad);
+    }
+
+    /* Nav: same fixed 76px bar as the main site, simplified to logo + back link */
+    .nav{
+      position:fixed;
+      z-index:40;
+      top:0;
+      left:0;
+      right:0;
+      height:76px;
+      display:flex;
+      align-items:center;
+      background:rgba(255,255,255,.78);
+      backdrop-filter:blur(16px);
+      border-bottom:1px solid rgba(0,0,0,.08);
+    }
+
+    .nav-inner{
+      width:min(100%, var(--max));
+      margin:0 auto;
+      padding-inline:var(--pad);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:32px;
+    }
+
+    .brand{ display:flex; align-items:center; gap:12px; }
+    .brand img{ height:48px; vertical-align:middle; }
+    .brand-text{ font-size:16px; font-weight:600; letter-spacing:-.01em; color:#111; white-space:nowrap; }
+    .brand-text .accent{ font-weight:500; color:var(--muted); }
+    @media (max-width:520px){ .brand-text{ display:none; } }
+
+    .back-link{
+      font-size:12px;
+      color:#4f4f4f;
+      letter-spacing:.04em;
+      transition:color .25s ease;
+    }
+    .back-link:hover{ color:#000; }
+    .nav-links{ display:flex; gap:20px; }
+
+    /* Article header + body */
+    main{ padding-top:76px; }
+
+    .article-head{
+      width:min(100%, var(--article-max) + var(--pad) * 2);
+      margin:0 auto;
+      padding:clamp(64px,10vw,120px) var(--pad) 32px;
+    }
+
+    .article-kicker{
+      font-size:11px;
+      letter-spacing:.16em;
+      text-transform:uppercase;
+      color:#6b6b6b;
+    }
+
+    .article-title{
+      margin-top:14px;
+      font-size:clamp(34px,5.2vw,58px);
+      line-height:1.05;
+      letter-spacing:-.03em;
+      font-weight:620;
+    }
+
+    .article-meta{
+      margin-top:18px;
+      font-size:13px;
+      color:var(--muted);
+    }
+    .article-meta a{ text-decoration:underline; text-underline-offset:2px; }
+    .article-meta a:hover{ color:#000; }
+
+    .article-body{
+      width:min(100%, var(--article-max) + var(--pad) * 2);
+      margin:0 auto;
+      padding:48px var(--pad) 140px;
+      border-top:1px solid var(--line);
+      margin-top:40px;
+      font-family:Spectral, Georgia, "Times New Roman", serif;
+      font-size:20px;
+      line-height:1.65;
+      color:#222;
+    }
+
+    .article-body > *:first-child{ margin-top:0; }
+
+    .article-body h2{
+      font-family:-apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", Inter, ui-sans-serif, "Segoe UI", Helvetica, Arial, sans-serif;
+      margin-top:56px;
+      font-size:clamp(24px,3.4vw,32px);
+      line-height:1.25;
+      letter-spacing:-.02em;
+      font-weight:620;
+      color:var(--fg);
+    }
+
+    .article-body h3{
+      font-family:-apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", Inter, ui-sans-serif, "Segoe UI", Helvetica, Arial, sans-serif;
+      margin-top:40px;
+      font-size:20px;
+      line-height:1.3;
+      font-weight:620;
+      color:var(--fg);
+    }
+
+    .article-body p{ margin-top:22px; }
+
+    .article-body ul,
+    .article-body ol{
+      margin-top:22px;
+      padding-left:1.3em;
+    }
+    .article-body li + li{ margin-top:10px; }
+
+    .article-body a{
+      text-decoration:underline;
+      text-underline-offset:2px;
+    }
+    .article-body a:hover{ color:var(--muted); }
+
+    .article-body strong{ font-weight:700; }
+
+    .article-body blockquote{
+      margin:32px 0;
+      padding-left:20px;
+      border-left:2px solid var(--fg);
+      color:#444;
+      font-style:italic;
+    }
+
+    .article-body code{
+      font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size:.88em;
+      background:#f4f4f4;
+      padding:.15em .4em;
+      border-radius:4px;
+    }
+
+    .article-body pre{
+      margin-top:22px;
+      padding:20px;
+      background:#0a0a0a;
+      color:#f4f4f4;
+      border-radius:10px;
+      overflow-x:auto;
+      font-size:13.5px;
+      line-height:1.6;
+    }
+    .article-body pre code{ background:none; padding:0; color:inherit; }
+
+    .article-body img{
+      display:block;
+      width:100%;
+      height:auto;
+      margin:32px 0;
+      border-radius:10px;
+      border:1px solid var(--line);
+    }
+
+    .article-body hr{
+      margin:48px 0;
+      border:none;
+      border-top:1px solid var(--line);
+    }
+
+    /* Fixed per-team sign-off, appended by the script below after the
+       real article content — see the CREDITS map near the bottom. */
+    .article-body .credits{ text-align:center; }
+
+    .article-foot{
+      width:min(100%, var(--article-max) + var(--pad) * 2);
+      margin:0 auto;
+      padding:0 var(--pad) 80px;
+      display:flex;
+      gap:20px;
+    }
+
+    /* Side nav to the team's other posts: hidden until there's room beside the reading column */
+    .article-side{ display:none; }
+
+    @media (min-width:1280px){
+      main{
+        display:grid;
+        grid-template-columns: 1fr calc(var(--article-max) + var(--pad) * 2) 220px 1fr;
+        column-gap:48px;
+        align-items:start;
+      }
+      main > .article-head,
+      main > .article-body,
+      main > .article-foot{ grid-column:2; width:100%; margin:0; }
+      main > .article-side{
+        display:block;
+        grid-column:3;
+        grid-row:1 / -1;
+        position:sticky;
+        top:110px;
+      }
+    }
+
+    .article-side-title{
+      font-size:11px;
+      letter-spacing:.14em;
+      text-transform:uppercase;
+      color:#6b6b6b;
+      margin-bottom:16px;
+    }
+    .article-side-list{ display:flex; flex-direction:column; gap:14px; }
+    .article-side-list a{ display:block; font-size:14px; line-height:1.4; color:#333; }
+    .article-side-list a:hover{ color:#000; text-decoration:underline; }
+    .article-side-empty{ font-size:13px; color:var(--muted); }
+    .article-side-current{ display:block; font-weight:650; color:#000; }
+
+    /* Footer: identical to the main site */
+    footer{ padding:44px 0 56px; }
+    .footer-inner{
+      width:min(100%, var(--max));
+      margin:0 auto;
+      padding-inline:var(--pad);
+      display:flex;
+      align-items:flex-end;
+      justify-content:space-between;
+      gap:30px;
+    }
+    .footer-brand{ font-size:26px; letter-spacing:-.03em; font-weight:600; }
+    .footer-note{ max-width:520px; color:#777; font-size:12px; line-height:1.6; text-align:right; }
+
+    .footer-bottom{
+      width:min(100%, var(--max));
+      margin:36px auto 0;
+      padding:22px var(--pad) 0;
+      border-top:1px solid var(--line);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:20px;
+      font-size:12px;
+      color:#777;
+    }
+    .footer-contact{ font-size:15px; font-weight:600; color:#000; }
+
+    @media (max-width:720px){
+      .footer-inner{ align-items:flex-start; flex-direction:column; }
+      .footer-note{ text-align:left; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="nav" aria-label="Primary">
+    <div class="nav-inner">
+      <a class="brand" href="../../index.html#top">
+        <img src="../../250711_logo_neomatrix_NM_BK_transparent@2x.png" alt="NeoMatrix">
+        <span class="brand-text">NeoMatrix<span class="accent"> AI</span></span>
+      </a>
+      <div class="nav-links">
+        <a class="back-link" href="index.html">← Vertex Posts</a>
+        <a class="back-link" href="../../index.html#blog">← Back to Blog</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <div class="article-head">
+      <div class="article-kicker">Vertex</div>
+      <!-- Replace with the post's real title, verbatim -->
+      <h1 class="article-title">Team Vertex Fund: +15.0% Through a 53% Bitcoin Crash</h1>
+      <!-- Optional: publish date, reading time, etc. Keep it short, one line. -->
+      <div class="article-meta">ARTICLE_META_HERE</div>
+    </div>
+
+    <!--
+      ARTICLE CONTENT START
+      Replace everything below (through ARTICLE CONTENT END) with the
+      converted article body. Use plain h2/h3/p/ul/ol/li/blockquote/code/
+      pre/img/a/strong/em tags — do not add new classes or inline styles,
+      the .article-body rules above already style all of these. The
+      content below this point is SAMPLE content only, showing what each
+      tag looks like — delete it and put the real article here.
+    -->
+    <div class="article-body">
+      <p><em>A full year's category return, earned in six months.</em></p>
+
+      <p>The Team Vertex Fund, a live crypto fund at NeoMatrix AI, has delivered a 15.0% time-weighted return from its launch on 6 June 2026 to 11 December 2026, after trading fees, slippage and funding, at a Sharpe ratio of 1.96. Over the same six months bitcoin lost 22.5%, falling 45% from its September high. The Team Vertex Fund's worst drawdown was 12.3%, against 53.3% for bitcoin.</p>
+
+      <p>In half a year, the Team Vertex Fund has already surpassed what market-neutral crypto strategies earned across all of 2025, the last full calendar year: 14.11%, according to Crypto Insights Group data reported by <a href="https://www.theblock.co/post/403128/the-funding-how-crypto-hedge-funds-are-navigating-weak-markets">The Block</a>. It did so through a market that lost more than half its value from peak to trough, with every month since July positive, December to date included. The book holds crypto futures long and short at the same time, and its beta to bitcoin is −0.05, close to zero.</p>
+
+      <p>Every alpha in the book was designed and built by hand and taken into live trading. NeoQuant, Team Vertex's automated research program, has since recreated the two strongest of them from their source papers.</p>
+
+      <img src="011-team-vertex-fund-six-months/fund-stats.png" alt="Table of return, Sharpe ratio, volatility and drawdown for the Team Vertex Fund against bitcoin">
+
+      <p><em>Team Vertex Fund, 6 June to 11 December 2026: time-weighted, after trading fees, slippage and funding, with bitcoin in orange. Benchmark: Crypto Insights Group via The Block. Data: live fund dashboard, as of 11 December 2026. Chart: Vertex.</em></p>
+
+      <h2>Positive Returns in a Falling Market</h2>
+
+      <p>The strategy is built to earn whichever way the market moves, and the autumn sell-off tested that design. Bitcoin lost 7.6% in October, 22.4% in November and 21.1% in the first nine days of December. Over the same three months the Team Vertex Fund gained 6.1%, 2.2% and 1.3%. Across the full record, every month from July to November closed positive, as did 18 of 26 weeks, and December is positive so far.</p>
+
+      <p>The record holds in both directions. From July to September, while bitcoin rose, the Team Vertex Fund gained in every month. From October to December, while bitcoin fell 43%, it gained in every month again. Returns that hold up in a rally and in a crash are the defining trait of a market-neutral book, and six months of live trading show it.</p>
+
+      <img src="011-team-vertex-fund-six-months/monthly-returns.png" alt="Team Vertex Fund positive every month since July while bitcoin falls from October">
+
+      <p><em>Monthly return of the Team Vertex Fund, with bitcoin's month in orange. June from the 6th, December to the 11th. Data: live fund dashboard, as of 11 December 2026. Chart: Vertex.</em></p>
+
+      <p>The pattern holds day by day. On the 93 days bitcoin fell, by 1.67% on average, the Team Vertex Fund rose 0.18% on average and closed higher on 56 of them. Between 3 and 6 December, as bitcoin dropped 26.9% in three days, the book gained 3.4%. From bitcoin's peak on 22 September to 11 December, bitcoin fell 45.4% and the Team Vertex Fund rose 12.6%.</p>
+
+      <img src="011-team-vertex-fund-six-months/fund-return.png" alt="Team Vertex Fund return rising to +15.0% by December">
+
+      <p><em>Team Vertex Fund time-weighted return since launch, after trading fees, slippage and funding, with bitcoin's fall from its 22 September peak shaded. Data: live fund dashboard, as of 11 December 2026. Chart: Vertex.</em></p>
+
+      <p>A full year's category return, earned in six months, is the headline. Earning it while bitcoin fell by half is what makes it hard to repeat.</p>
+
+      <h2>A Fraction of the Market's Drawdown</h2>
+
+      <p>Returns are half of the case. The other half is what an investor sits through to earn them. The Team Vertex Fund's deepest decline is 12.3%, set in mid-September and fully recovered by the end of October. Over the same period bitcoin fell 53.3% from its high, and the five largest coins, held together, fell 54.5%.</p>
+
+      <img src="011-team-vertex-fund-six-months/drawdown.png" alt="Team Vertex Fund drawdown staying shallow while bitcoin and top-5 drawdowns reach about 50%">
+
+      <p><em>Decline from the previous high: the Team Vertex Fund against bitcoin and the five largest coins held together. Data: live fund dashboard, as of 11 December 2026. Chart: Vertex.</em></p>
+
+      <p>The Team Vertex Fund took less than a quarter of the market's drawdown while compounding through it. The strongest of its portfolios, launched in mid-September, has returned 43.8% in under three months at a Sharpe ratio of 5.03. Another, launched the same week, has returned 10.4% at a Sharpe ratio of 2.37 with a maximum drawdown under 5%.</p>
+
+      <h2>How the Book Is Built</h2>
+
+      <p>The Team Vertex Fund trades crypto perpetual futures, long and short at once. On 11 December about 22% of the account was posted as margin, and the rest was held free. Its alphas sit in separate portfolios, each rebalanced on its own schedule and each with its own stop-loss, so one alpha's bad week stays contained.</p>
+
+      <p>All returns reported here are net of trading costs. Fees, funding and slippage absorbed 17% of profit before costs.</p>
+
+      <p>Every position is reconciled between the internal books and the exchange. On 11 December the two matched exactly, with zero open mismatches.</p>
+
+      <h2>Alpha A: Live From Day One</h2>
+
+      <p>Alpha A was built from peer-reviewed research on the cross-section of cryptocurrency returns. It has traded in the Team Vertex Fund since day one and has returned 59.7% over that full record, time-weighted, at a Sharpe ratio of 2.09. Over the same months bitcoin lost 22.5% and the five largest coins 17.8%.</p>
+
+      <p>Alpha A captures rallies and holds through crashes. It gained 12.1% in July, 21.4% in August and 21.0% in September, including 18.9% in three days between 20 and 22 August. From October onward, as bitcoin fell 43%, it held its ground: −1.8% in October, −0.1% in November and +2.2% in the first days of December. That record earned Alpha A a portfolio of its own in September.</p>
+
+      <img src="011-team-vertex-fund-six-months/alpha-a.png" alt="Alpha A up 59.7% while bitcoin and the top-5 hold end lower">
+
+      <p><em>Alpha A's full live record in the Team Vertex Fund since 6 June 2026, against bitcoin and the five largest coins held together. Data: live fund dashboard, as of 11 December 2026. Chart: Vertex.</em></p>
+
+      <h2>Alpha B: Doubled in Under Three Months</h2>
+
+      <p>Alpha B is a cross-sectional alpha grounded in a documented behavioural effect in how crypto investors price risk. Since going live on 18 September it has returned 113.8% time-weighted, more than doubling a dollar invested at launch in under twelve weeks, at a Sharpe ratio of 5.71. It made 5.1% in its first two weeks of September, 64.0% in October, 22.4% in November and 1.3% in the first days of December, with gains in each of its four months.</p>
+
+      <p>Over the same weeks bitcoin fell 38.1%, while Alpha B's maximum drawdown was 14.3%. It is the largest component of the strongest portfolio in the book, the one running at a Sharpe ratio of 5.03.</p>
+
+      <img src="011-team-vertex-fund-six-months/alpha-b.png" alt="Alpha B rising past 100% while bitcoin falls">
+
+      <p><em>Alpha B since 18 September 2026, against bitcoin and the five largest coins held together. Data: live fund dashboard, as of 11 December 2026. Chart: Vertex.</em></p>
+
+      <h2>Alpha C: An Example That Failed</h2>
+
+      <p>Not every alpha survives live trading. Alpha C went live on 6 June and traded close to flat for ten weeks. Between 20 and 22 August, as bitcoin rallied 21%, it lost 21.5% in three days and was retired, with a final record of −21.05% and a maximum drawdown of 32.04%.</p>
+
+      <img src="011-team-vertex-fund-six-months/alpha-c.png" alt="Alpha C falling sharply in late August as bitcoin rallies">
+
+      <p><em>Alpha C's live record until it was retired on 22 August 2026, against bitcoin and the five largest coins held together. Data: live fund dashboard, as of 11 December 2026. Chart: Vertex.</em></p>
+
+      <p>The loss stayed contained. Over the same three days Alpha A gained 18.9%, and the Team Vertex Fund as a whole rose 0.8%. Diversification across alphas did exactly what it is there to do. Alpha C's record is published alongside the winners, failure included.</p>
+
+      <h2>NeoQuant Recreates Top-Tier Alphas</h2>
+
+      <p><a href="https://neomatrixai.substack.com/p/introducing-neoquant-the-quant-desk">Introducing NeoQuant</a>, published earlier this month, set out what NeoQuant does. It reads a paper, states the mechanism, writes the factor as code, tests it against costs and files the result, around the clock. Between 28 September and 18 October 2026, across 126 runs, it wrote 24,600 factor programs and ran 7,564 full strategy backtests, each net of fees, slippage and funding, and 402 strategies earned a seat in its archive. All of it ran on a single server with four consumer graphics cards.</p>
+
+      <p>Live trading gives that capability its hardest test.</p>
+
+      <p>Alpha A and Alpha B are not ordinary alphas. Alpha A has compounded 59.7% at a Sharpe ratio of 2.09 through a market that fell by more than half, and Alpha B more than doubled a dollar invested at launch in under twelve weeks at a Sharpe ratio of 5.71. NeoQuant was given only the papers behind them, and it recreated both.</p>
+
+      <p>For Alpha A, 27 of the 30 research runs NeoQuant devoted to its source papers produced factor code implementing the papers' own constructs. In a later run, a strategy built on the same mechanisms passed all three of NeoQuant's test stages and entered its archive with those papers recorded as its sources.</p>
+
+      <blockquote>Given only the papers, NeoQuant recreated the two alphas behind the Team Vertex Fund's best results.</blockquote>
+
+      <p><strong>NeoQuant works at the top of the range.</strong> Producing ordinary factors is the easy part of automated research. Arriving independently at alphas that have proven themselves live, at Sharpe ratios above 2 through a market crash, is the hard part, and NeoQuant has done it. From the papers alone, it arrived at the alpha that is running at a Sharpe ratio of 2.09 in live trading.</p>
+
+      <p><strong>The hand-built originals set the bar.</strong> Both alphas were designed by hand, taken live and made the core of the Team Vertex Fund. NeoQuant is measured against that work, and success means arriving at the same alphas from the literature.</p>
+
+      <p>That combination sets Team Vertex apart. An alpha of this quality takes a senior quant weeks of reading, construction and testing. NeoQuant does that work from the sources in machine time, on Team Vertex's own hardware, and only what meets the standard of the originals reaches the book.</p>
+
+      <h2>Proven Live, Built to Scale</h2>
+
+      <ul>
+        <li><strong>Hand-built alphas, proven live.</strong> Every alpha in the book is designed by hand and taken live, and the best of them carry Sharpe ratios above 2 in live trading.</li>
+        <li><strong>A year's return in half the time.</strong> The 2025 full-year return of market-neutral crypto strategies, surpassed in six months.</li>
+        <li><strong>Returns uncorrelated with the market.</strong> A beta of −0.05 to bitcoin, and a gain in every month since July, through the rally and the autumn sell-off.</li>
+        <li><strong>Risk at a fraction of the market's.</strong> A worst drawdown of 12.3% against bitcoin's 53.3%, recovered within six weeks.</li>
+        <li><strong>More alphas, faster.</strong> NeoQuant has shown it can recreate the Team Vertex Fund's best alphas, so new ones reach the book faster and at greater scale.</li>
+        <li><strong>Failures published too.</strong> An alpha that failed is reported alongside the ones that worked, and every position is reconciled to the exchange.</li>
+      </ul>
+
+      <h2>Sources</h2>
+
+      <ul>
+        <li>Khatri, Y. (2026). "The Funding: How crypto hedge funds are navigating weak markets." <em>The Block</em>, 31 May 2026. <a href="https://www.theblock.co/post/403128/the-funding-how-crypto-hedge-funds-are-navigating-weak-markets">Link</a></li>
+        <li>Team Vertex (2026). "Introducing NeoQuant, the Quant Desk That Never Sleeps." <em>NeoMatrix</em>, 4 December 2026. <a href="https://neomatrixai.substack.com/p/introducing-neoquant-the-quant-desk">Link</a></li>
+      </ul>
+
+      <p>All fund, portfolio and alpha figures in this article are taken from the live Team Vertex Fund dashboard as of 11 December 2026. They are time-weighted and net of trading fees, slippage and funding. Sharpe ratios and volatility are annualised over a 365-day year. Bitcoin and top-five-coin figures are buy-and-hold returns over the same dates, from the same dashboard. Category figures are third-party and cover different windows. They are shown for reference.</p>
+    </div>
+    <!-- ARTICLE CONTENT END -->
+
+
+    <aside class="article-side">
+      <div class="article-side-title">More from Vertex</div>
+      <div class="article-side-list" id="article-side-list"></div>
+    </aside>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">NeoMatrix</div>
+      <div class="footer-note">
+        Modeling the Alpha Manifold.<br>
+        AI-native systematic investing built on nonlinear modeling, latent representations, and machine-scale alpha discovery.
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div>© 2026 NeoMatrix Inc.</div>
+      <div class="footer-contact">info@neomatrix.ai</div>
+    </div>
+  </footer>
+
+  <script src="../../posts_data.js"></script>
+  <script>
+    (function () {
+      const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const all = typeof LATEST_POSTS !== 'undefined' ? LATEST_POSTS : [];
+      const team = document.querySelector('.article-kicker').textContent.trim().toLowerCase();
+      const here = location.pathname.split('/').pop();
+      // Within a team, posts_data.js lists posts in publish order (001, 002,
+      // 003, ...). Keep that order so the list number is the post number.
+      const ranked = all.filter(p => p.team === team && p.localUrl)
+        .map((p, i) => Object.assign({}, p, { rank: i + 1 }));
+
+      const panel = document.getElementById('article-side-list');
+      if (panel) {
+        panel.innerHTML = ranked.length
+          ? ranked.map(p => {
+              const file = p.localUrl.split('/').pop();
+              const label = p.rank + '. ' + esc(p.title);
+              return file === here
+                ? '<span class="article-side-current">' + label + '</span>'
+                : '<a href="' + esc(file) + '">' + label + '</a>';
+            }).join('')
+          : '<span class="article-side-empty">No posts yet.</span>';
+      }
+
+      const self = ranked.find(p => p.localUrl.split('/').pop() === here);
+      const meta = document.querySelector('.article-meta');
+      if (self && meta) {
+        const months = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+        const dateParts = self.date.split('-').map(Number);
+        const dateStr = months[dateParts[1] - 1] + ' ' + dateParts[2] + ', ' + dateParts[0];
+        meta.innerHTML = self.url
+          ? dateStr + ' &nbsp;·&nbsp; <a href="' + esc(self.url) + '" target="_blank" rel="noopener">Read on Substack ↗</a>'
+          : dateStr;
+      }
+
+      // Fixed per-team sign-off. Same text on every post for that team,
+      // so it lives here once instead of being pasted into each page.
+      const CREDITS = {
+        axiom: '<p><strong>Team Axiom</strong> — Financial AI Infrastructure</p>' +
+          '<p>Led by <strong>Hyunho Lee</strong></p>' +
+          '<p>with <strong>Sehee Jang</strong>, <strong>Keehong Rhee</strong>, <strong>Junho Song</strong></p>' +
+          '<p><a href="https://neomatrix.ai" target="_blank" rel="noopener">www.NeoMatrix.ai</a></p>' +
+          '<p><a href="https://x.com/NeoMatrixAI" target="_blank" rel="noopener">X: @NeoMatrixAI</a></p>',
+        vertex: '<p><strong>Team Vertex</strong> — AI Alpha Research</p>' +
+          '<p>Led by <strong>Sehee Jang</strong></p>' +
+          '<p>with <strong>Hyunho Lee</strong>, <strong>Keehong Rhee</strong>, <strong>Junho Song</strong></p>' +
+          '<p><a href="https://neomatrix.ai" target="_blank" rel="noopener">www.NeoMatrix.ai</a></p>' +
+          '<p><a href="https://x.com/NeoMatrixAI" target="_blank" rel="noopener">X: @NeoMatrixAI</a></p>',
+      };
+      const body = document.querySelector('.article-body');
+      if (body && CREDITS[team]) {
+        body.insertAdjacentHTML('beforeend', '<hr><div class="credits">' + CREDITS[team] + '</div>');
+      }
+    })();
+  </script>
+
+
+</body>
+</html>
