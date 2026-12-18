@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="NeoQuant, part 2. Every strategy NeoQuant keeps passed fixed tests it could have failed, and every one it turned away has its reason on file." />
+  <title>Inside NeoQuant: Every Alpha Earns Its Seat · NeoMatrix</title>
+
+  <style>
+    @font-face{font-family:"Spectral";font-style:normal;font-weight:400;font-display:swap;src:url("../../fonts/spectral-400.woff2") format("woff2")}
+    @font-face{font-family:"Spectral";font-style:italic;font-weight:400;font-display:swap;src:url("../../fonts/spectral-400-italic.woff2") format("woff2")}
+    @font-face{font-family:"Spectral";font-style:normal;font-weight:700;font-display:swap;src:url("../../fonts/spectral-700.woff2") format("woff2")}
+    @font-face{font-family:"Spectral";font-style:italic;font-weight:700;font-display:swap;src:url("../../fonts/spectral-700-italic.woff2") format("woff2")}
+    :root{
+      --bg:#fff;
+      --fg:#000;
+      --muted:#5f5f5f;
+      --line:#dedede;
+      --line-strong:#bdbdbd;
+      --max:1280px;
+      --pad:clamp(24px,5vw,72px);
+      --article-max:760px;
+    }
+
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth;background:var(--bg)}
+    body{
+      margin:0;
+      background:var(--bg);
+      color:var(--fg);
+      font-family:Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing:antialiased;
+      text-rendering:optimizeLegibility;
+      overflow-x:hidden;
+    }
+
+    ::selection{background:#000;color:#fff}
+
+    a{color:inherit;text-decoration:none}
+
+    .shell{
+      width:min(100%, var(--max));
+      margin:0 auto;
+      padding-inline:var(--pad);
+    }
+
+    /* Nav: same fixed 76px bar as the main site, simplified to logo + back link */
+    .nav{
+      position:fixed;
+      z-index:40;
+      top:0;
+      left:0;
+      right:0;
+      height:76px;
+      display:flex;
+      align-items:center;
+      background:rgba(255,255,255,.78);
+      backdrop-filter:blur(16px);
+      border-bottom:1px solid rgba(0,0,0,.08);
+    }
+
+    .nav-inner{
+      width:min(100%, var(--max));
+      margin:0 auto;
+      padding-inline:var(--pad);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:32px;
+    }
+
+    .brand{ display:flex; align-items:center; gap:12px; }
+    .brand img{ height:48px; vertical-align:middle; }
+    .brand-text{ font-size:16px; font-weight:600; letter-spacing:-.01em; color:#111; white-space:nowrap; }
+    .brand-text .accent{ font-weight:500; color:var(--muted); }
+    @media (max-width:520px){ .brand-text{ display:none; } }
+
+    .back-link{
+      font-size:12px;
+      color:#4f4f4f;
+      letter-spacing:.04em;
+      transition:color .25s ease;
+    }
+    .back-link:hover{ color:#000; }
+    .nav-links{ display:flex; gap:20px; }
+
+    /* Article header + body */
+    main{ padding-top:76px; }
+
+    .article-head{
+      width:min(100%, var(--article-max) + var(--pad) * 2);
+      margin:0 auto;
+      padding:clamp(64px,10vw,120px) var(--pad) 32px;
+    }
+
+    .article-kicker{
+      font-size:11px;
+      letter-spacing:.16em;
+      text-transform:uppercase;
+      color:#6b6b6b;
+    }
+
+    .article-title{
+      margin-top:14px;
+      font-size:clamp(34px,5.2vw,58px);
+      line-height:1.05;
+      letter-spacing:-.03em;
+      font-weight:620;
+    }
+
+    .article-meta{
+      margin-top:18px;
+      font-size:13px;
+      color:var(--muted);
+    }
+    .article-meta a{ text-decoration:underline; text-underline-offset:2px; }
+    .article-meta a:hover{ color:#000; }
+
+    .article-body{
+      width:min(100%, var(--article-max) + var(--pad) * 2);
+      margin:0 auto;
+      padding:48px var(--pad) 140px;
+      border-top:1px solid var(--line);
+      margin-top:40px;
+      font-family:Spectral, Georgia, "Times New Roman", serif;
+      font-size:20px;
+      line-height:1.65;
+      color:#222;
+    }
+
+    .article-body > *:first-child{ margin-top:0; }
+
+    .article-body h2{
+      font-family:-apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", Inter, ui-sans-serif, "Segoe UI", Helvetica, Arial, sans-serif;
+      margin-top:56px;
+      font-size:clamp(24px,3.4vw,32px);
+      line-height:1.25;
+      letter-spacing:-.02em;
+      font-weight:620;
+      color:var(--fg);
+    }
+
+    .article-body h3{
+      font-family:-apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", Inter, ui-sans-serif, "Segoe UI", Helvetica, Arial, sans-serif;
+      margin-top:40px;
+      font-size:20px;
+      line-height:1.3;
+      font-weight:620;
+      color:var(--fg);
+    }
+
+    .article-body p{ margin-top:22px; }
+
+    .article-body ul,
+    .article-body ol{
+      margin-top:22px;
+      padding-left:1.3em;
+    }
+    .article-body li + li{ margin-top:10px; }
+
+    .article-body a{
+      text-decoration:underline;
+      text-underline-offset:2px;
+    }
+    .article-body a:hover{ color:var(--muted); }
+
+    .article-body strong{ font-weight:700; }
+
+    .article-body blockquote{
+      margin:32px 0;
+      padding-left:20px;
+      border-left:2px solid var(--fg);
+      color:#444;
+      font-style:italic;
+    }
+
+    .article-body code{
+      font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size:.88em;
+      background:#f4f4f4;
+      padding:.15em .4em;
+      border-radius:4px;
+    }
+
+    .article-body pre{
+      margin-top:22px;
+      padding:20px;
+      background:#0a0a0a;
+      color:#f4f4f4;
+      border-radius:10px;
+      overflow-x:auto;
+      font-size:13.5px;
+      line-height:1.6;
+    }
+    .article-body pre code{ background:none; padding:0; color:inherit; }
+
+    .article-body img{
+      display:block;
+      width:100%;
+      height:auto;
+      margin:32px 0;
+      border-radius:10px;
+      border:1px solid var(--line);
+    }
+
+    .article-body hr{
+      margin:48px 0;
+      border:none;
+      border-top:1px solid var(--line);
+    }
+
+    /* Fixed per-team sign-off, appended by the script below after the
+       real article content — see the CREDITS map near the bottom. */
+    .article-body .credits{ text-align:center; }
+
+    .article-foot{
+      width:min(100%, var(--article-max) + var(--pad) * 2);
+      margin:0 auto;
+      padding:0 var(--pad) 80px;
+      display:flex;
+      gap:20px;
+    }
+
+    /* Side nav to the team's other posts: hidden until there's room beside the reading column */
+    .article-side{ display:none; }
+
+    @media (min-width:1280px){
+      main{
+        display:grid;
+        grid-template-columns: 1fr calc(var(--article-max) + var(--pad) * 2) 220px 1fr;
+        column-gap:48px;
+        align-items:start;
+      }
+      main > .article-head,
+      main > .article-body,
+      main > .article-foot{ grid-column:2; width:100%; margin:0; }
+      main > .article-side{
+        display:block;
+        grid-column:3;
+        grid-row:1 / -1;
+        position:sticky;
+        top:110px;
+      }
+    }
+
+    .article-side-title{
+      font-size:11px;
+      letter-spacing:.14em;
+      text-transform:uppercase;
+      color:#6b6b6b;
+      margin-bottom:16px;
+    }
+    .article-side-list{ display:flex; flex-direction:column; gap:14px; }
+    .article-side-list a{ display:block; font-size:14px; line-height:1.4; color:#333; }
+    .article-side-list a:hover{ color:#000; text-decoration:underline; }
+    .article-side-empty{ font-size:13px; color:var(--muted); }
+    .article-side-current{ display:block; font-weight:650; color:#000; }
+
+    /* Footer: identical to the main site */
+    footer{ padding:44px 0 56px; }
+    .footer-inner{
+      width:min(100%, var(--max));
+      margin:0 auto;
+      padding-inline:var(--pad);
+      display:flex;
+      align-items:flex-end;
+      justify-content:space-between;
+      gap:30px;
+    }
+    .footer-brand{ font-size:26px; letter-spacing:-.03em; font-weight:600; }
+    .footer-note{ max-width:520px; color:#777; font-size:12px; line-height:1.6; text-align:right; }
+
+    .footer-bottom{
+      width:min(100%, var(--max));
+      margin:36px auto 0;
+      padding:22px var(--pad) 0;
+      border-top:1px solid var(--line);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:20px;
+      font-size:12px;
+      color:#777;
+    }
+    .footer-contact{ font-size:15px; font-weight:600; color:#000; }
+
+    @media (max-width:720px){
+      .footer-inner{ align-items:flex-start; flex-direction:column; }
+      .footer-note{ text-align:left; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="nav" aria-label="Primary">
+    <div class="nav-inner">
+      <a class="brand" href="../../index.html#top">
+        <img src="../../250711_logo_neomatrix_NM_BK_transparent@2x.png" alt="NeoMatrix">
+        <span class="brand-text">NeoMatrix<span class="accent"> AI</span></span>
+      </a>
+      <div class="nav-links">
+        <a class="back-link" href="index.html">← Vertex Posts</a>
+        <a class="back-link" href="../../index.html#blog">← Back to Blog</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <div class="article-head">
+      <div class="article-kicker">Vertex</div>
+      <!-- Replace with the post's real title, verbatim -->
+      <h1 class="article-title">Inside NeoQuant: Every Alpha Earns Its Seat</h1>
+      <!-- Optional: publish date, reading time, etc. Keep it short, one line. -->
+      <div class="article-meta">ARTICLE_META_HERE</div>
+    </div>
+
+    <!--
+      ARTICLE CONTENT START
+      Replace everything below (through ARTICLE CONTENT END) with the
+      converted article body. Use plain h2/h3/p/ul/ol/li/blockquote/code/
+      pre/img/a/strong/em tags — do not add new classes or inline styles,
+      the .article-body rules above already style all of these. The
+      content below this point is SAMPLE content only, showing what each
+      tag looks like — delete it and put the real article here.
+    -->
+    <div class="article-body">
+      <p><em>NeoQuant, part 2. Every strategy NeoQuant keeps passed fixed tests it could have failed, and every one it turned away has its reason on file.</em></p>
+
+      <p>Between 28 September and 18 October 2026, <a href="https://neomatrixai.substack.com/p/introducing-neoquant-the-quant-desk">NeoQuant</a> wrote 24,600 factor programs. 11,938 passed the first gate, 3,782 signals passed the second, 7,564 strategies were backtested in full, and 402 were admitted to the Hall of Fame, NeoQuant's archive. Every pass or fail along the way is decided by a fixed test, never by the model's judgement, and each verdict is written down.</p>
+
+      <p>A profitable backtest proves little on its own. What gives it weight is the record of everything that was thrown away to produce it. NeoQuant keeps that record for every candidate, so a reviewer can see not only what survived but what it was tested against, and why everything else was turned away.</p>
+
+      <img src="012-inside-neoquant-every-alpha-earns-its-seat/cover.png" alt="Funnel through three gates: 24,600 programs, 11,938 factors passed, 3,782 signals passed, 402 archive seats, with 12,662, 8,156 and 7,162 set aside">
+
+      <p><em>Three gates. One dot stands for 40 candidates and band height follows the square root of the count. Totals across 126 runs in four study campaigns, 28 Sep to 18 Oct 2026. Chart: Vertex.</em></p>
+
+      <h2>Three Gates, Three Kinds of Evidence</h2>
+
+      <p>NeoQuant builds an alpha in three stages, and each stage is judged on a different kind of evidence.</p>
+
+      <p>A factor is scored only on how well it predicts returns. It is measured by the information coefficient, the rank correlation between the factor's scores across assets and the returns that follow. That number must clear a floor and pass a significance test. Profit is not measured here, because a factor that ranks assets well can still lose money once it is traded.</p>
+
+      <p>A signal is scored on how well it turns factors into positions. The second stage combines the passing factors into one score per asset, and keeps the signals that still predict after the combination and still earn after costs.</p>
+
+      <p>A strategy is scored on its return after fees, slippage and funding, adjusted for risk. The third stage builds each passing signal into two complete strategies, one equal-weighted and one risk-weighted, and backtests both with trading fees, slippage and funding. That is why 3,782 signals produced 7,564 backtests. A strategy that is simply a bet on the whole market, or that only works through extreme leverage or turnover, is rejected outright.</p>
+
+      <p>The thresholds are fixed in each run's configuration, and none is relaxed as the number of candidates grows.</p>
+
+      <h2>The First Gate Has Four Parts</h2>
+
+      <p>A program must survive four checks before a backtest is spent on it.</p>
+
+      <p>It must parse, and it must avoid a list of banned constructions. The list covers file, network and process access, look-ahead idioms, hard-coded asset names, and library calls that are known to fail in generated code.</p>
+
+      <p>It must run. A smoke test executes the factor on a small panel and requires finite values with real variation across assets. A factor that returns the same number for every asset ranks nothing.</p>
+
+      <p>It must predict. The information coefficient has to clear its floor and pass the significance test.</p>
+
+      <p>It must be new: no factor already kept may rank the assets the same way.</p>
+
+      <h2>Newness Is Measured on Output</h2>
+
+      <p>A search that is rewarded for passing a test will find the same passing answer many times, and a language model can restate one idea in many surface forms.</p>
+
+      <p>Comparing source code would not catch a restatement, since two programs can produce the same ranking through different syntax. Each factor is therefore run on a common reference panel, and its output ranking becomes its fingerprint. A new factor whose fingerprint has an absolute rank correlation of 0.95 or more with any factor already kept is set aside, before any backtest is spent on it.</p>
+
+      <p>The test is built for the disguises a restatement takes. A logarithm or a square root applied to an existing idea leaves its ranking unchanged, and a flipped sign reverses it exactly. The test takes the absolute value of the correlation, so a reversed copy counts as a match, which a plain correlation threshold would let through.</p>
+
+      <p>The check runs against the whole history of a run, not only the current generation, so a seat can only go to a ranking the run has not produced before.</p>
+
+      <h2>Every Rejection Has a Reason on File</h2>
+
+      <p>The September research run went 58 generations and finished with 29 strategies in its archive. Its rejection ledger holds 2,794 decisions, each one a line with a timestamp, a candidate, a gate and a reason. The reasons range from a failed significance test, to a signal that did not earn enough after costs, to a strategy too close to one already seated.</p>
+
+      <p>A program that fails to run is not simply discarded. The error and every earlier failed attempt go back to the model with a request for a repair, so the model cannot return the same bug under new variable names. When the repairs run out, the candidate is closed with that reason on file.</p>
+
+      <h2>Three Statistics Before a Seat</h2>
+
+      <p>Every strategy that reaches the third stage is graded on three statistics before the archive sees it. The probabilistic Sharpe ratio of <a href="https://www.risk.net/journal-risk/2223785/sharpe-ratio-efficient-frontier">Bailey and López de Prado (2012)</a> asks whether its Sharpe ratio is distinguishable from zero, given the length and shape of its returns. The probability of backtest overfitting, from <a href="https://papers.ssrn.com/abstract=2326253">Bailey, Borwein, López de Prado and Zhu (2017)</a>, asks how often an in-sample winner falls below the median out of sample. A timescale check asks whether the result holds on other horizons.</p>
+
+      <h2>One Seat per Idea</h2>
+
+      <p>A strategy that passes the third stage is graded and, if strong enough, offered to the archive. A newcomer whose daily returns correlate above 0.70 with a member is rejected, unless it beats every correlated incumbent by at least 0.05 of Sharpe ratio. In that case it takes their place.</p>
+
+      <img src="012-inside-neoquant-every-alpha-earns-its-seat/archive-rule.png" alt="Correlation axis from 0 to 1 with the archive limit at 0.70; a candidate at 0.851 falls past it; below, 402 admitted, 1,199 turned away, 111 incumbents replaced">
+
+      <p><em>The archive rule. A newcomer above 0.70 correlation with a member needs at least 0.05 more Sharpe ratio than every correlated incumbent. Counts across 126 runs, 28 Sep to 18 Oct 2026. Chart: Vertex.</em></p>
+
+      <p>One line of the September ledger shows the standard in practice. The candidate was a complete strategy from the final generation, built on a three-factor composite signal. It had passed every earlier stage. The archive turned it away because its daily returns had a correlation of 0.851 with a strategy already seated. The gate judged novelty, not quality: the archive already owned something too similar.</p>
+
+      <p>Across the four campaigns, 402 strategies earned a seat, 111 incumbents lost theirs to a stronger newcomer, and 1,199 candidates were turned away at this gate.</p>
+
+      <p>Newly admitted strategies, up to a set number per generation, are then tuned, each trial scored on its median across the combinatorial purged cross-validation splits of <a href="https://www.oreilly.com/library/view/advances-in-financial/9781119482086/">López de Prado (2018)</a>. Purging removes the observations that overlap a test block, and an embargo keeps a gap after it.</p>
+
+      <h2>The Search Cannot See the Future</h2>
+
+      <p>A test is only as strict as the information available inside it.</p>
+
+      <p>NeoQuant draws its ideas from an index of research papers, and every query to it carries a date. A paper published after that date cannot be retrieved, so a factor tested on 2023 cannot have been written from a 2025 paper that describes what happened in 2023. Market data follows the same discipline. Each feed is aligned so that a bar can only see observations stamped at or before it, and daily market-wide series carry a publication lag.</p>
+
+      <p>The calendar is split as well. Discovery uses 2022 and 2023. Selection uses 2024, a year the search never optimises against. 2025 is held back, and neither the search nor the selection step ever uses it.</p>
+
+      <img src="012-inside-neoquant-every-alpha-earns-its-seat/calendar-split.png" alt="Four year blocks: 2022 and 2023 discovery, 2024 selection, 2025 locked">
+
+      <p><em>The calendar split. The lines inside each block are illustrative. Diagram: Vertex.</em></p>
+
+      <h2>Statistics the Search Cannot Read</h2>
+
+      <p>Certification happens after the run. Every archive strategy is tested on the selection year, and the false discovery rate across all of them is controlled with the procedure of <a href="https://doi.org/10.1111/j.2517-6161.1995.tb02031.x">Benjamini and Hochberg (1995)</a> at q = 0.10.</p>
+
+      <p>The search never sees the certification results, and the code enforces it. A test fails the build if any module of the loop imports the certification scorer.</p>
+
+      <blockquote>A statistic the search can read becomes a statistic the search learns to satisfy.</blockquote>
+
+      <h2>From Archive to Portfolio</h2>
+
+      <p>An archive is a set of candidates. A portfolio is a decision about what to hold and in what size, and it is made under a written mandate with eleven risk limits covering volatility, drawdown, tail loss, leverage, beta, concentration and correlation.</p>
+
+      <p>Selection and sizing are deterministic code. Strategies are chosen under the mandate's limits on weight, family share and pairwise correlation, then weighted by one of several methods, including risk parity and hierarchical risk parity, from trailing data only, and the weights are refreshed on a fixed schedule.</p>
+
+      <p>More strategies is not the measure of autonomous alpha research. The measure is how much evidence it adds without lowering the standard of proof. NeoQuant lets the model explore freely and keeps the power to validate outside the search. Every candidate leaves a record, and every strategy that survives passed tests it could have failed.</p>
+
+      <h2>Sources</h2>
+
+      <ul>
+        <li>Bailey, D.H. and López de Prado, M. (2012). "The Sharpe Ratio Efficient Frontier." <em>Journal of Risk</em> 15(2). <a href="https://www.risk.net/journal-risk/2223785/sharpe-ratio-efficient-frontier">Link</a></li>
+        <li>Bailey, D.H., Borwein, J.M., López de Prado, M. and Zhu, Q.J. (2017). "The Probability of Backtest Overfitting." <em>Journal of Computational Finance</em> 20(4). <a href="https://papers.ssrn.com/abstract=2326253">Link</a></li>
+        <li>López de Prado, M. (2018). <em>Advances in Financial Machine Learning</em>. Wiley. <a href="https://www.oreilly.com/library/view/advances-in-financial/9781119482086/">Link</a></li>
+        <li>Benjamini, Y. and Hochberg, Y. (1995). "Controlling the False Discovery Rate: A Practical and Powerful Approach to Multiple Testing." <em>Journal of the Royal Statistical Society, Series B</em> 57(1), 289–300. <a href="https://doi.org/10.1111/j.2517-6161.1995.tb02031.x">Link</a></li>
+      </ul>
+    </div>
+    <!-- ARTICLE CONTENT END -->
+
+
+    <aside class="article-side">
+      <div class="article-side-title">More from Vertex</div>
+      <div class="article-side-list" id="article-side-list"></div>
+    </aside>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">NeoMatrix</div>
+      <div class="footer-note">
+        Modeling the Alpha Manifold.<br>
+        AI-native systematic investing built on nonlinear modeling, latent representations, and machine-scale alpha discovery.
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div>© 2026 NeoMatrix Inc.</div>
+      <div class="footer-contact">info@neomatrix.ai</div>
+    </div>
+  </footer>
+
+  <script src="../../posts_data.js"></script>
+  <script>
+    (function () {
+      const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const all = typeof LATEST_POSTS !== 'undefined' ? LATEST_POSTS : [];
+      const team = document.querySelector('.article-kicker').textContent.trim().toLowerCase();
+      const here = location.pathname.split('/').pop();
+      // Within a team, posts_data.js lists posts in publish order (001, 002,
+      // 003, ...). Keep that order so the list number is the post number.
+      const ranked = all.filter(p => p.team === team && p.localUrl)
+        .map((p, i) => Object.assign({}, p, { rank: i + 1 }));
+
+      const panel = document.getElementById('article-side-list');
+      if (panel) {
+        panel.innerHTML = ranked.length
+          ? ranked.map(p => {
+              const file = p.localUrl.split('/').pop();
+              const label = p.rank + '. ' + esc(p.title);
+              return file === here
+                ? '<span class="article-side-current">' + label + '</span>'
+                : '<a href="' + esc(file) + '">' + label + '</a>';
+            }).join('')
+          : '<span class="article-side-empty">No posts yet.</span>';
+      }
+
+      const self = ranked.find(p => p.localUrl.split('/').pop() === here);
+      const meta = document.querySelector('.article-meta');
+      if (self && meta) {
+        const months = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+        const dateParts = self.date.split('-').map(Number);
+        const dateStr = months[dateParts[1] - 1] + ' ' + dateParts[2] + ', ' + dateParts[0];
+        meta.innerHTML = self.url
+          ? dateStr + ' &nbsp;·&nbsp; <a href="' + esc(self.url) + '" target="_blank" rel="noopener">Read on Substack ↗</a>'
+          : dateStr;
+      }
+
+      // Fixed per-team sign-off. Same text on every post for that team,
+      // so it lives here once instead of being pasted into each page.
+      const CREDITS = {
+        axiom: '<p><strong>Team Axiom</strong> — Financial AI Infrastructure</p>' +
+          '<p>Led by <strong>Hyunho Lee</strong></p>' +
+          '<p>with <strong>Sehee Jang</strong>, <strong>Keehong Rhee</strong>, <strong>Junho Song</strong></p>' +
+          '<p><a href="https://neomatrix.ai" target="_blank" rel="noopener">www.NeoMatrix.ai</a></p>' +
+          '<p><a href="https://x.com/NeoMatrixAI" target="_blank" rel="noopener">X: @NeoMatrixAI</a></p>',
+        vertex: '<p><strong>Team Vertex</strong> — AI Alpha Research</p>' +
+          '<p>Led by <strong>Sehee Jang</strong></p>' +
+          '<p>with <strong>Hyunho Lee</strong>, <strong>Keehong Rhee</strong>, <strong>Junho Song</strong></p>' +
+          '<p><a href="https://neomatrix.ai" target="_blank" rel="noopener">www.NeoMatrix.ai</a></p>' +
+          '<p><a href="https://x.com/NeoMatrixAI" target="_blank" rel="noopener">X: @NeoMatrixAI</a></p>',
+      };
+      const body = document.querySelector('.article-body');
+      if (body && CREDITS[team]) {
+        body.insertAdjacentHTML('beforeend', '<hr><div class="credits">' + CREDITS[team] + '</div>');
+      }
+    })();
+  </script>
+
+
+</body>
+</html>

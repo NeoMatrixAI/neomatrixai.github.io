@@ -158,4 +158,9 @@ const LATEST_POSTS = [
       platform: 'substack', team: 'vertex', localUrl: 'blog/vertex/011-team-vertex-fund-six-months.html',
       thumb: 'blog/vertex/011-team-vertex-fund-six-months/thumb.png',
       url: 'https://neomatrixai.substack.com/p/team-vertex-fund-150-through-a-53', date: '2026-12-11' },
+    { title: 'Inside NeoQuant: Every Alpha Earns Its Seat',
+      subtitle: 'NeoQuant, part 2. Every strategy NeoQuant keeps passed fixed tests it could have failed, and every one it turned away has its reason on file.',
+      platform: 'substack', team: 'vertex', localUrl: 'blog/vertex/012-inside-neoquant-every-alpha-earns-its-seat.html',
+      thumb: 'blog/vertex/012-inside-neoquant-every-alpha-earns-its-seat/thumb.png',
+      url: 'https://neomatrixai.substack.com/p/inside-neoquant-every-alpha-earns', date: '2026-12-18' },
 ];
