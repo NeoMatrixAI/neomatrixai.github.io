@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Two of our nine release checks had never successfully retrieved their data. Our deployments still passed." />
+  <title>What Our Trading Tests Missed · NeoMatrix</title>
+
+  <style>
+    @font-face{font-family:"Spectral";font-style:normal;font-weight:400;font-display:swap;src:url("../../fonts/spectral-400.woff2") format("woff2")}
+    @font-face{font-family:"Spectral";font-style:italic;font-weight:400;font-display:swap;src:url("../../fonts/spectral-400-italic.woff2") format("woff2")}
+    @font-face{font-family:"Spectral";font-style:normal;font-weight:700;font-display:swap;src:url("../../fonts/spectral-700.woff2") format("woff2")}
+    @font-face{font-family:"Spectral";font-style:italic;font-weight:700;font-display:swap;src:url("../../fonts/spectral-700-italic.woff2") format("woff2")}
+    :root{
+      --bg:#fff;
+      --fg:#000;
+      --muted:#5f5f5f;
+      --line:#dedede;
+      --line-strong:#bdbdbd;
+      --max:1280px;
+      --pad:clamp(24px,5vw,72px);
+      --article-max:760px;
+    }
+
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth;background:var(--bg)}
+    body{
+      margin:0;
+      background:var(--bg);
+      color:var(--fg);
+      font-family:Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing:antialiased;
+      text-rendering:optimizeLegibility;
+      overflow-x:hidden;
+    }
+
+    ::selection{background:#000;color:#fff}
+
+    a{color:inherit;text-decoration:none}
+
+    .shell{
+      width:min(100%, var(--max));
+      margin:0 auto;
+      padding-inline:var(--pad);
+    }
+
+    /* Nav: same fixed 76px bar as the main site, simplified to logo + back link */
+    .nav{
+      position:fixed;
+      z-index:40;
+      top:0;
+      left:0;
+      right:0;
+      height:76px;
+      display:flex;
+      align-items:center;
+      background:rgba(255,255,255,.78);
+      backdrop-filter:blur(16px);
+      border-bottom:1px solid rgba(0,0,0,.08);
+    }
+
+    .nav-inner{
+      width:min(100%, var(--max));
+      margin:0 auto;
+      padding-inline:var(--pad);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:32px;
+    }
+
+    .brand{ display:flex; align-items:center; gap:12px; }
+    .brand img{ height:48px; vertical-align:middle; }
+    .brand-text{ font-size:16px; font-weight:600; letter-spacing:-.01em; color:#111; white-space:nowrap; }
+    .brand-text .accent{ font-weight:500; color:var(--muted); }
+    @media (max-width:520px){ .brand-text{ display:none; } }
+
+    .back-link{
+      font-size:12px;
+      color:#4f4f4f;
+      letter-spacing:.04em;
+      transition:color .25s ease;
+    }
+    .back-link:hover{ color:#000; }
+    .nav-links{ display:flex; gap:20px; }
+
+    /* Article header + body */
+    main{ padding-top:76px; }
+
+    .article-head{
+      width:min(100%, var(--article-max) + var(--pad) * 2);
+      margin:0 auto;
+      padding:clamp(64px,10vw,120px) var(--pad) 32px;
+    }
+
+    .article-kicker{
+      font-size:11px;
+      letter-spacing:.16em;
+      text-transform:uppercase;
+      color:#6b6b6b;
+    }
+
+    .article-title{
+      margin-top:14px;
+      font-size:clamp(34px,5.2vw,58px);
+      line-height:1.05;
+      letter-spacing:-.03em;
+      font-weight:620;
+    }
+
+    .article-meta{
+      margin-top:18px;
+      font-size:13px;
+      color:var(--muted);
+    }
+    .article-meta a{ text-decoration:underline; text-underline-offset:2px; }
+    .article-meta a:hover{ color:#000; }
+
+    .article-body{
+      width:min(100%, var(--article-max) + var(--pad) * 2);
+      margin:0 auto;
+      padding:48px var(--pad) 140px;
+      border-top:1px solid var(--line);
+      margin-top:40px;
+      font-family:Spectral, Georgia, "Times New Roman", serif;
+      font-size:20px;
+      line-height:1.65;
+      color:#222;
+    }
+
+    .article-body > *:first-child{ margin-top:0; }
+
+    .article-body h2{
+      font-family:-apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", Inter, ui-sans-serif, "Segoe UI", Helvetica, Arial, sans-serif;
+      margin-top:56px;
+      font-size:clamp(24px,3.4vw,32px);
+      line-height:1.25;
+      letter-spacing:-.02em;
+      font-weight:620;
+      color:var(--fg);
+    }
+
+    .article-body h3{
+      font-family:-apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", Inter, ui-sans-serif, "Segoe UI", Helvetica, Arial, sans-serif;
+      margin-top:40px;
+      font-size:20px;
+      line-height:1.3;
+      font-weight:620;
+      color:var(--fg);
+    }
+
+    .article-body p{ margin-top:22px; }
+
+    .article-body ul,
+    .article-body ol{
+      margin-top:22px;
+      padding-left:1.3em;
+    }
+    .article-body li + li{ margin-top:10px; }
+
+    .article-body a{
+      text-decoration:underline;
+      text-underline-offset:2px;
+    }
+    .article-body a:hover{ color:var(--muted); }
+
+    .article-body strong{ font-weight:700; }
+
+    .article-body blockquote{
+      margin:32px 0;
+      padding-left:20px;
+      border-left:2px solid var(--fg);
+      color:#444;
+      font-style:italic;
+    }
+
+    .article-body code{
+      font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size:.88em;
+      background:#f4f4f4;
+      padding:.15em .4em;
+      border-radius:4px;
+    }
+
+    .article-body pre{
+      margin-top:22px;
+      padding:20px;
+      background:#0a0a0a;
+      color:#f4f4f4;
+      border-radius:10px;
+      overflow-x:auto;
+      font-size:13.5px;
+      line-height:1.6;
+    }
+    .article-body pre code{ background:none; padding:0; color:inherit; }
+
+    .article-body img{
+      display:block;
+      width:100%;
+      height:auto;
+      margin:32px 0;
+      border-radius:10px;
+      border:1px solid var(--line);
+    }
+
+    .article-body hr{
+      margin:48px 0;
+      border:none;
+      border-top:1px solid var(--line);
+    }
+
+    /* Fixed per-team sign-off, appended by the script below after the
+       real article content — see the CREDITS map near the bottom. */
+    .article-body .credits{ text-align:center; }
+
+    .article-foot{
+      width:min(100%, var(--article-max) + var(--pad) * 2);
+      margin:0 auto;
+      padding:0 var(--pad) 80px;
+      display:flex;
+      gap:20px;
+    }
+
+    /* Side nav to the team's other posts: hidden until there's room beside the reading column */
+    .article-side{ display:none; }
+
+    @media (min-width:1280px){
+      main{
+        display:grid;
+        grid-template-columns: 1fr calc(var(--article-max) + var(--pad) * 2) 220px 1fr;
+        column-gap:48px;
+        align-items:start;
+      }
+      main > .article-head,
+      main > .article-body,
+      main > .article-foot{ grid-column:2; width:100%; margin:0; }
+      main > .article-side{
+        display:block;
+        grid-column:3;
+        grid-row:1 / -1;
+        position:sticky;
+        top:110px;
+      }
+    }
+
+    .article-side-title{
+      font-size:11px;
+      letter-spacing:.14em;
+      text-transform:uppercase;
+      color:#6b6b6b;
+      margin-bottom:16px;
+    }
+    .article-side-list{ display:flex; flex-direction:column; gap:14px; }
+    .article-side-list a{ display:block; font-size:14px; line-height:1.4; color:#333; }
+    .article-side-list a:hover{ color:#000; text-decoration:underline; }
+    .article-side-empty{ font-size:13px; color:var(--muted); }
+    .article-side-current{ display:block; font-weight:650; color:#000; }
+
+    /* Footer: identical to the main site */
+    footer{ padding:44px 0 56px; }
+    .footer-inner{
+      width:min(100%, var(--max));
+      margin:0 auto;
+      padding-inline:var(--pad);
+      display:flex;
+      align-items:flex-end;
+      justify-content:space-between;
+      gap:30px;
+    }
+    .footer-brand{ font-size:26px; letter-spacing:-.03em; font-weight:600; }
+    .footer-note{ max-width:520px; color:#777; font-size:12px; line-height:1.6; text-align:right; }
+
+    .footer-bottom{
+      width:min(100%, var(--max));
+      margin:36px auto 0;
+      padding:22px var(--pad) 0;
+      border-top:1px solid var(--line);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:20px;
+      font-size:12px;
+      color:#777;
+    }
+    .footer-contact{ font-size:15px; font-weight:600; color:#000; }
+
+    @media (max-width:720px){
+      .footer-inner{ align-items:flex-start; flex-direction:column; }
+      .footer-note{ text-align:left; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="nav" aria-label="Primary">
+    <div class="nav-inner">
+      <a class="brand" href="../../index.html#top">
+        <img src="../../250711_logo_neomatrix_NM_BK_transparent@2x.png" alt="NeoMatrix">
+        <span class="brand-text">NeoMatrix<span class="accent"> AI</span></span>
+      </a>
+      <div class="nav-links">
+        <a class="back-link" href="index.html">← Axiom Posts</a>
+        <a class="back-link" href="../../index.html#blog">← Back to Blog</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <div class="article-head">
+      <div class="article-kicker">Axiom</div>
+      <!-- Replace with the post's real title, verbatim -->
+      <h1 class="article-title">What Our Trading Tests Missed</h1>
+      <!-- Optional: publish date, reading time, etc. Keep it short, one line. -->
+      <div class="article-meta">ARTICLE_META_HERE</div>
+    </div>
+
+    <!--
+      ARTICLE CONTENT START
+      Replace everything below (through ARTICLE CONTENT END) with the
+      converted article body. Use plain h2/h3/p/ul/ol/li/blockquote/code/
+      pre/img/a/strong/em tags — do not add new classes or inline styles,
+      the .article-body rules above already style all of these. The
+      content below this point is SAMPLE content only, showing what each
+      tag looks like — delete it and put the real article here.
+    -->
+    <div class="article-body">
+      <p><em>Two of our nine release checks had never successfully retrieved their data. Our deployments still passed.</em></p>
+
+      <p>Two of the nine checks in our trading release gate had never successfully retrieved the data they were supposed to verify.</p>
+
+      <p>Our deployments still passed.</p>
+
+      <p>We discovered this when we changed a single rule. If the gate could not fetch the data behind any of the nine checks, the deployment would fail.</p>
+
+      <p>The very first deployment under that rule rolled itself back.</p>
+
+      <p>That raised a more uncomfortable question. How much did a passing test actually tell us about our ability to trade?</p>
+
+      <p>Today, every deployment that changes our crypto trading path runs a full trading cycle against a simulated exchange, with seventeen checks covering execution, accounting and failure handling.</p>
+
+      <p>Along the way, we learned that the release gate needed tests of its own.</p>
+
+      <img src="013-what-our-trading-tests-missed/release-gate.png" alt="Seventeen release checks in two rows, from registering the account to matching the minute records, above the rule that one failed check rolls the deploy back">
+
+      <hr>
+
+      <h2>What a Deploy Has to Do</h2>
+
+      <p>The release gate is a smoke test. It runs one account end to end on the code that just shipped, after the new code is in place, <strong>so if it fails, the deploy rolls back on its own.</strong> The gate started with nine checks and now has seventeen.</p>
+
+      <p>The exchange is fake on purpose. Predictable fills remove market uncertainty from the test, making failures easier to reproduce and diagnose across the trading engine, its data and the validation infrastructure. The scenario is built so that orders must fill, so a run where nothing fills fails.</p>
+
+      <p>A run registers an account, starts, runs the strategies, blends their targets, places orders and sees them fill. Then it has to show that fills were credited to the strategies that caused them, that each strategy's own book moved, and that the positions in the books match the exchange. Behind those steps sits <a href="https://neomatrixai.substack.com/p/one-number-dozens-of-strategies">Compositor</a>, the layer that turns many strategies' targets into one order per coin.</p>
+
+      <p>Later checks go further than "it ran". Capital has to add up across portfolios, portfolios that share a strategy have to keep separate state, and the minute-by-minute records have to match the fills. Order size is checked as filled value against intended value, which is where a leverage mistake would show. On a recent production deploy the gate filled 456.01 of an intended 456.02 USDT on its fake exchange, and all seventeen checks passed, with none skipped.</p>
+
+      <hr>
+
+      <h2>Proving the Failure Path</h2>
+
+      <p>A green run that never meets a rejection says nothing about how rejections are handled, so the gate injects one. The fault has to survive the engine's own retries, so it fails every attempt for that one symbol. Then a separate check requires the rejection to appear in our ledger.</p>
+
+      <p>The choice of error mattered. An insufficient-balance code makes the engine stop opening new positions for the rest of the cycle, which would leave those orders untested. We inject an unsupported-symbol code instead, so the other orders still fill, and the abort path has tests of its own.</p>
+
+      <hr>
+
+      <h2>Not Seen Means Failed</h2>
+
+      <p>A check can pass, fail, or be unable to look. We used to rank the last one with a pass:</p>
+
+      <pre><code>_VERDICT_RANK = {'PASS': 0, 'SKIP': 0, 'WARN': 1, 'FAIL': 2}</code></pre>
+
+      <p>We changed that. When the deploy gate cannot fetch the data behind any of the original nine checks, the run now fails.</p>
+
+      <p>The first run under that rule rolled itself back, because the lookup behind two of those nine checks had never once worked. It had been raising an error that turned both checks into SKIP. We fixed it, and about an hour later both checks passed. Testing the rule taught us something too. Our first tests only checked that the run failed. Putting the old SKIP back in one place left them all green, because another check failed the run anyway. We then wrote tests that assert each check by number, put the old SKIP back in three places, one at a time, and saw a test fail each time. Breaking code on purpose like this is what <a href="https://research.google/pubs/state-of-mutation-testing-at-google/">mutation testing</a> does at scale.</p>
+
+      <hr>
+
+      <h2>How a Check Earns the Right to Block</h2>
+
+      <p>A wrong check that rolls back good deploys is its own outage. So a new check first runs in report-only mode: it measures and prints, and cannot fail a deploy until it has measured clean on a healthy run. A clean pass is only half of it. Each of the seventeen checks also has a test that makes it return FAIL.</p>
+
+      <p>The order-size check printed nothing usable three times before its first measurement came out at 1.000x and we switched it on. Measuring the fill-credit and minute-record checks the same way turned up two faults that skipped results had been hiding. A numbering clash in our fake exchange was losing spot fills, and closing out a fund could stall its cost accounting. We fixed both, then switched the checks on. A second run, the same cycle on a spot-market fund, has joined the futures one and is still report-only.</p>
+
+      <hr>
+
+      <h2>Two Outputs That Agreed</h2>
+
+      <p><a href="https://neomatrixai.substack.com/p/backtest-and-live-shared-a-spec-now">Sharing the same code</a> eliminated one class of disagreement. It left us with a harder question. What if both systems agree on the wrong answer? We met a smaller version of that question inside one program.</p>
+
+      <p>A parity test compared, byte for byte apart from order IDs, what our order builder produced in single-strategy and multi-strategy mode. Both modes dropped a held position in exactly the same way, because the test data for it was incomplete. The two outputs agreed, so the test passed.</p>
+
+      <img src="013-what-our-trading-tests-missed/both-empty.png" alt="Before the fix both runs dropped BTCUSDT and the comparison read equal; after the fix BTCUSDT is processed and zero logged errors are required">
+
+      <p>The missing data did raise an error, and the order builder swallowed it, as it is built to do in live trading. There, one failing symbol is logged, recorded in the account's ledger as not ordered, and gets no further order while the cycle continues. A test cannot be that forgiving. The held symbol must now appear in the result and the run must log zero errors. The order count went from two to three, and putting the old test data back fails the test.</p>
+
+      <hr>
+
+      <h2>Where the Gate Goes Next</h2>
+
+      <p>Next we want it to reach what one clean cycle never does, such as an order the exchange accepts but never answers, changing a running strategy and closing positions on a loss limit. The spot run has to earn the right to block a release. And we are extending the fail-if-unseen rule across the rest of the gate.</p>
+
+      <hr>
+
+      <p>We started with a straightforward question. Can the code we just deployed complete a trading cycle?</p>
+
+      <p>Along the way, we found checks that had never seen their data, tests that passed for the wrong reason, and two modes that agreed on the same missing order.</p>
+
+      <p>Each discovery changed what we were willing to accept as evidence.</p>
+
+      <p>A passing test is a claim about a system. How much we can trust that claim depends on what the test observed, what it could have missed, and whether we have ever demonstrated that it can detect the failure it was designed to catch.</p>
+
+      <p>The more decisions we automate, the more important that distinction becomes.</p>
+
+      <p>Every release has to prove it can trade. Every check has to prove it can fail.</p>
+
+      <hr>
+
+      <h2>Sources</h2>
+
+      <ul>
+        <li>Petrovic, G. and Ivankovic, M. (2018). "State of Mutation Testing at Google." <em>Proceedings of the 40th International Conference on Software Engineering, Software Engineering in Practice</em> (mutation testing inserts small faults into programs and measures whether the test suite detects them). <a href="https://research.google/pubs/state-of-mutation-testing-at-google/">Link</a></li>
+      </ul>
+    </div>
+    <!-- ARTICLE CONTENT END -->
+
+
+    <aside class="article-side">
+      <div class="article-side-title">More from Axiom</div>
+      <div class="article-side-list" id="article-side-list"></div>
+    </aside>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">NeoMatrix</div>
+      <div class="footer-note">
+        Modeling the Alpha Manifold.<br>
+        AI-native systematic investing built on nonlinear modeling, latent representations, and machine-scale alpha discovery.
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div>© 2026 NeoMatrix Inc.</div>
+      <div class="footer-contact">info@neomatrix.ai</div>
+    </div>
+  </footer>
+
+  <script src="../../posts_data.js"></script>
+  <script>
+    (function () {
+      const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const all = typeof LATEST_POSTS !== 'undefined' ? LATEST_POSTS : [];
+      const team = document.querySelector('.article-kicker').textContent.trim().toLowerCase();
+      const here = location.pathname.split('/').pop();
+      // Within a team, posts_data.js lists posts in publish order (001, 002,
+      // 003, ...). Keep that order so the list number is the post number.
+      const ranked = all.filter(p => p.team === team && p.localUrl)
+        .map((p, i) => Object.assign({}, p, { rank: i + 1 }));
+
+      const panel = document.getElementById('article-side-list');
+      if (panel) {
+        panel.innerHTML = ranked.length
+          ? ranked.map(p => {
+              const file = p.localUrl.split('/').pop();
+              const label = p.rank + '. ' + esc(p.title);
+              return file === here
+                ? '<span class="article-side-current">' + label + '</span>'
+                : '<a href="' + esc(file) + '">' + label + '</a>';
+            }).join('')
+          : '<span class="article-side-empty">No posts yet.</span>';
+      }
+
+      const self = ranked.find(p => p.localUrl.split('/').pop() === here);
+      const meta = document.querySelector('.article-meta');
+      if (self && meta) {
+        const months = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+        const dateParts = self.date.split('-').map(Number);
+        const dateStr = months[dateParts[1] - 1] + ' ' + dateParts[2] + ', ' + dateParts[0];
+        meta.innerHTML = self.url
+          ? dateStr + ' &nbsp;·&nbsp; <a href="' + esc(self.url) + '" target="_blank" rel="noopener">Read on Substack ↗</a>'
+          : dateStr;
+      }
+
+      // Fixed per-team sign-off. Same text on every post for that team,
+      // so it lives here once instead of being pasted into each page.
+      const CREDITS = {
+        axiom: '<p><strong>Team Axiom</strong> — Financial AI Infrastructure</p>' +
+          '<p>Led by <strong>Hyunho Lee</strong></p>' +
+          '<p>with <strong>Sehee Jang</strong>, <strong>Keehong Rhee</strong>, <strong>Junho Song</strong></p>' +
+          '<p><a href="https://neomatrix.ai" target="_blank" rel="noopener">www.NeoMatrix.ai</a></p>' +
+          '<p><a href="https://x.com/NeoMatrixAI" target="_blank" rel="noopener">X: @NeoMatrixAI</a></p>',
+        vertex: '<p><strong>Team Vertex</strong> — AI Alpha Research</p>' +
+          '<p>Led by <strong>Sehee Jang</strong></p>' +
+          '<p>with <strong>Hyunho Lee</strong>, <strong>Keehong Rhee</strong>, <strong>Junho Song</strong></p>' +
+          '<p><a href="https://neomatrix.ai" target="_blank" rel="noopener">www.NeoMatrix.ai</a></p>' +
+          '<p><a href="https://x.com/NeoMatrixAI" target="_blank" rel="noopener">X: @NeoMatrixAI</a></p>',
+      };
+      const body = document.querySelector('.article-body');
+      if (body && CREDITS[team]) {
+        body.insertAdjacentHTML('beforeend', '<hr><div class="credits">' + CREDITS[team] + '</div>');
+      }
+    })();
+  </script>
+
+
+</body>
+</html>
